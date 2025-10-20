@@ -12,7 +12,9 @@
 </head>
 
 <body>
-    <div class="game-container">        
+    <div class="game-container">
+        <h1>Xếp Tương Ứng 1-1</h1>
+        
         <div class="score-board">
             <span>Score: <span id="score">0</span></span>
             <span>Matches: <span id="matches">0</span>/<span id="total-matches">4</span></span>
@@ -20,19 +22,20 @@
 
         <div class="game-area">
             <!-- Path 1: Reference Images -->
-            <div class="path-section path-1">                
+            <div class="path-section path-1">
+                <h3>Path 1 - Reference Images</h3>
                 <div class="reference-images">
-                    <div class="reference-item" data-match="cat">
-                        <img src="/images/1.png" alt="Cat">
+                    <div class="reference-item" data-match="cat1">
+                        <img src="images/cat.png" alt="Cat">
                     </div>
-                    <div class="reference-item" data-match="run">
-                        <img src="/images/2.png" alt="Run">
+                    <div class="reference-item" data-match="cat2">
+                        <img src="images/cat.png" alt="Cat">
                     </div>
-                    <div class="reference-item" data-match="big">
-                        <img src="/images/3.png" alt="Big">
+                    <div class="reference-item" data-match="cat3">
+                        <img src="images/cat.png" alt="Cat">
                     </div>
-                    <div class="reference-item" data-match="book">
-                        <img src="/images/4.png" alt="Book">
+                    <div class="reference-item" data-match="cat4">
+                        <img src="images/cat.png" alt="Cat">
                     </div>
                 </div>
             </div>
@@ -40,22 +43,22 @@
             <!-- Path 2: Drop Zones (Placeholders) -->
             <div class="path-section path-2">                
                 <div class="drop-zones">
-                    <div class="drop-zone" data-match="cat">
+                    <div class="drop-zone" data-match="cat1">
                         <div class="drop-area">
                             <span class="placeholder-text">Drop Cat here</span>
                         </div>
                     </div>
-                    <div class="drop-zone" data-match="run">
+                    <div class="drop-zone" data-match="cat2">
                         <div class="drop-area">
                             <span class="placeholder-text">Drop Run here</span>
                         </div>
                     </div>
-                    <div class="drop-zone" data-match="big">
+                    <div class="drop-zone" data-match="cat3">
                         <div class="drop-area">
                             <span class="placeholder-text">Drop Big here</span>
                         </div>
                     </div>
-                    <div class="drop-zone" data-match="book">
+                    <div class="drop-zone" data-match="cat4">
                         <div class="drop-area">
                             <span class="placeholder-text">Drop Book here</span>
                         </div>
@@ -66,29 +69,25 @@
             <!-- Path 3: Draggable Images -->
             <div class="path-section path-3">                
                 <div class="draggable-images">
-                    <div class="draggable-item" data-match="cat">
-                        <img src="/images/1.png" alt="Cat">
-                        <span>Cat</span>
+                    <div class="draggable-item" data-match="cat1">
+                        <img src="/images/fish.jpg" alt="Cat">
                     </div>
-                    <div class="draggable-item" data-match="run">
-                        <img src="/images/2.png" alt="Run">
-                        <span>Run</span>
+                    <div class="draggable-item" data-match="cat2">
+                        <img src="/images/fish.jpg" alt="Cat">
                     </div>
-                    <div class="draggable-item" data-match="big">
-                        <img src="/images/3.png" alt="Big">
-                        <span>Big</span>
+                    <div class="draggable-item" data-match="cat3">
+                        <img src="/images/fish.jpg" alt="Cat">
                     </div>
-                    <div class="draggable-item" data-match="book">
-                        <img src="/images/4.png" alt="Book">
-                        <span>Book</span>
+                    <div class="draggable-item" data-match="cat4">
+                        <img src="/images/fish.jpg" alt="Cat">
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="game-controls">
-            <button id="reset-game">Reset Game</button>
-            <button id="check-answers">Check Answers</button>
+            <button id="reset-game">Làm Lại</button>
+            <button id="check-answers">Kiểm Tra</button>
         </div>
 
         <div class="feedback" id="feedback"></div>

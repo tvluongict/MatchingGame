@@ -9,13 +9,31 @@ $(document).ready(function () {
         // Make draggable items draggable
         $('.draggable-item').draggable({
             revert: 'invalid',
-            helper: 'clone',
+            helper: 'original',
             cursor: 'move',
+            opacity: 0.8,
+            zIndex: 1000,
+            refreshPositions: true,
+            drag: function (event, ui) {
+                // Smooth dragging with better visual feedback
+                ui.helper.css({
+                    'transform': 'rotate(2deg)',
+                    'box-shadow': '0 8px 25px rgba(0, 0, 0, 0.3)'
+                });
+            },
             start: function (event, ui) {
                 $(this).addClass('ui-draggable-dragging');
+                $(this).css({
+                    'transition': 'none',
+                    'transform': 'scale(1.05)'
+                });
             },
             stop: function (event, ui) {
                 $(this).removeClass('ui-draggable-dragging');
+                $(this).css({
+                    'transition': 'all 0.3s ease',
+                    'transform': 'scale(1)'
+                });
             }
         });
 
@@ -28,11 +46,33 @@ $(document).ready(function () {
             },
             hoverClass: 'ui-droppable-hover',
             activeClass: 'ui-droppable-active',
+            tolerance: 'pointer',
+            greedy: false,
+            over: function (event, ui) {
+                // Smooth hover effect
+                $(this).css({
+                    'transform': 'scale(1.02)',
+                    'transition': 'all 0.2s ease'
+                });
+            },
+            out: function (event, ui) {
+                // Smooth out effect
+                $(this).css({
+                    'transform': 'scale(1)',
+                    'transition': 'all 0.2s ease'
+                });
+            },
             drop: function (event, ui) {
                 const draggedItem = ui.draggable;
                 const dropZone = $(this);
                 const itemMatch = draggedItem.data('match');
                 const dropZoneMatch = dropZone.parent().data('match');
+
+                // Reset drop zone transform
+                $(this).css({
+                    'transform': 'scale(1)',
+                    'transition': 'all 0.3s ease'
+                });
 
                 // Check if the match is correct
                 if (itemMatch === dropZoneMatch) {
@@ -57,17 +97,27 @@ $(document).ready(function () {
         // Mark as correctly placed
         correctMatches.add(itemId);
 
-        // Add to drop zone
+        // Add to drop zone with smooth animation
         const clonedItem = draggedItem.clone();
         clonedItem.removeClass('ui-draggable ui-draggable-dragging');
         clonedItem.addClass('correct-match');
         clonedItem.css({
             'position': 'static',
             'transform': 'none',
-            'cursor': 'default'
+            'cursor': 'default',
+            'opacity': '0',
+            'transform': 'scale(0.8)'
         });
 
         dropZone.empty().append(clonedItem);
+
+        // Smooth fade-in and scale animation
+        clonedItem.animate({
+            'opacity': 1
+        }, 300).css({
+            'transform': 'scale(1)',
+            'transition': 'transform 0.3s ease'
+        });
 
         // Update score
         score += 10;
@@ -77,8 +127,10 @@ $(document).ready(function () {
         // Show feedback
         showFeedback('Correct! Great job!', 'success');
 
-        // Disable the original draggable item
-        draggedItem.addClass('correct-match').draggable('disable');
+        // Remove the original draggable item from Path 3
+        draggedItem.fadeOut(500, function () {
+            $(this).remove();
+        });
 
         // Check if game is complete
         if (matches === totalMatches) {
@@ -99,11 +151,20 @@ $(document).ready(function () {
             dropZone.removeClass('incorrect-match');
         }, 600);
 
-        // Revert the item
+        // Smooth revert animation
         draggedItem.animate({
             left: 0,
             top: 0
-        }, 300);
+        }, {
+            duration: 400,
+            easing: 'swing',
+            complete: function () {
+                $(this).css({
+                    'transition': 'all 0.3s ease',
+                    'transform': 'scale(1)'
+                });
+            }
+        });
     }
 
     function updateScore() {
@@ -125,7 +186,84 @@ $(document).ready(function () {
     }
 
     function resetGame() {
-        window.location.reload();
+        // Reset variables
+        score = 0;
+        matches = 0;
+        correctMatches.clear();
+
+        // Reset all draggable items
+        $('.draggable-item').removeClass('correct-match').draggable('enable');
+
+        // Clear all drop zones
+        $('.drop-area').empty().html('<span class="placeholder-text">Drop items here</span>');
+
+        // Reset score display
+        updateScore();
+
+        // Clear feedback
+        $('#feedback').empty().removeClass('success error info');
+
+        // Re-enable check answers button
+        $('#check-answers').prop('disabled', false);
+
+        // Recreate all draggable items in case some were removed
+        recreateDraggableItems();
+
+        showFeedback('Game reset! Start matching the images!', 'info');
+    }
+
+    function recreateDraggableItems() {
+        // Clear existing draggable items
+        $('.draggable-images').empty();
+
+        // Recreate all draggable items
+        const draggableItems = [
+            { match: 'cat', image: '/images/1.png', text: 'Cat' },
+            { match: 'run', image: '/images/2.png', text: 'Run' },
+            { match: 'big', image: '/images/3.png', text: 'Big' },
+            { match: 'book', image: '/images/4.png', text: 'Book' }
+        ];
+
+        draggableItems.forEach(item => {
+            const itemElement = $(`
+                <div class="draggable-item" data-match="${item.match}">
+                    <img src="${item.image}" alt="${item.text}">
+                    <span>${item.text}</span>
+                </div>
+            `);
+            $('.draggable-images').append(itemElement);
+        });
+
+        // Reinitialize draggable functionality
+        $('.draggable-item').draggable({
+            revert: 'invalid',
+            helper: 'original',
+            cursor: 'move',
+            opacity: 0.8,
+            zIndex: 1000,
+            refreshPositions: true,
+            drag: function (event, ui) {
+                // Smooth dragging with better visual feedback
+                ui.helper.css({
+                    'transform': 'rotate(2deg)',
+                    'box-shadow': '0 8px 25px rgba(0, 0, 0, 0.3)'
+                });
+            },
+            start: function (event, ui) {
+                $(this).addClass('ui-draggable-dragging');
+                $(this).css({
+                    'transition': 'none',
+                    'transform': 'scale(1.05)'
+                });
+            },
+            stop: function (event, ui) {
+                $(this).removeClass('ui-draggable-dragging');
+                $(this).css({
+                    'transition': 'all 0.3s ease',
+                    'transform': 'scale(1)'
+                });
+            }
+        });
     }
 
     function checkAnswers() {

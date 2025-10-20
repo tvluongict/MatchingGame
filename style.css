@@ -158,6 +158,9 @@ h1 {
     align-items: center;
     justify-content: center;
     transition: all 0.3s ease;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
 
 .placeholder-text {
@@ -194,6 +197,9 @@ h1 {
     cursor: move;
     transition: all 0.3s ease;
     user-select: none;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
 }
 
 .draggable-item:hover {
@@ -202,9 +208,14 @@ h1 {
 }
 
 .draggable-item.ui-draggable-dragging {
-    transform: rotate(5deg);
+    transform: rotate(2deg) scale(1.05);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
     z-index: 1000;
+    transition: none;
+}
+
+.ui-draggable-dragging {
+    pointer-events: none;
 }
 
 .draggable-item img {
