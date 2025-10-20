@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Match-Up Game</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/ui-lightness/jquery-ui.css">
+</head>
+
+<body>
+    <div class="game-container">        
+        <div class="score-board">
+            <span>Score: <span id="score">0</span></span>
+            <span>Matches: <span id="matches">0</span>/<span id="total-matches">4</span></span>
+        </div>
+
+        <div class="game-area">
+            <!-- Path 1: Reference Images -->
+            <div class="path-section path-1">                
+                <div class="reference-images">
+                    <div class="reference-item" data-match="cat">
+                        <img src="/images/1.png" alt="Cat">
+                    </div>
+                    <div class="reference-item" data-match="run">
+                        <img src="/images/2.png" alt="Run">
+                    </div>
+                    <div class="reference-item" data-match="big">
+                        <img src="/images/3.png" alt="Big">
+                    </div>
+                    <div class="reference-item" data-match="book">
+                        <img src="/images/4.png" alt="Book">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Path 2: Drop Zones (Placeholders) -->
+            <div class="path-section path-2">                
+                <div class="drop-zones">
+                    <div class="drop-zone" data-match="cat">
+                        <div class="drop-area">
+                            <span class="placeholder-text">Drop Cat here</span>
+                        </div>
+                    </div>
+                    <div class="drop-zone" data-match="run">
+                        <div class="drop-area">
+                            <span class="placeholder-text">Drop Run here</span>
+                        </div>
+                    </div>
+                    <div class="drop-zone" data-match="big">
+                        <div class="drop-area">
+                            <span class="placeholder-text">Drop Big here</span>
+                        </div>
+                    </div>
+                    <div class="drop-zone" data-match="book">
+                        <div class="drop-area">
+                            <span class="placeholder-text">Drop Book here</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Path 3: Draggable Images -->
+            <div class="path-section path-3">                
+                <div class="draggable-images">
+                    <div class="draggable-item" data-match="cat">
+                        <img src="/images/1.png" alt="Cat">
+                        <span>Cat</span>
+                    </div>
+                    <div class="draggable-item" data-match="run">
+                        <img src="/images/2.png" alt="Run">
+                        <span>Run</span>
+                    </div>
+                    <div class="draggable-item" data-match="big">
+                        <img src="/images/3.png" alt="Big">
+                        <span>Big</span>
+                    </div>
+                    <div class="draggable-item" data-match="book">
+                        <img src="/images/4.png" alt="Book">
+                        <span>Book</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button id="reset-game">Reset Game</button>
+            <button id="check-answers">Check Answers</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
