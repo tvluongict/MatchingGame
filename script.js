@@ -6,103 +6,134 @@ $(document).ready(function () {
 
     // Initialize the game
     function initGame() {
-        // Check if device supports touch
-        const isTouchDevice = 'ontouchstart' in window;
+        console.log('Initializing game...');
 
-        if (isTouchDevice) {
-            // Use custom touch drag and drop for mobile devices
+        // Always use touch implementation for mobile devices
+        if ('ontouchstart' in window) {
+            console.log('Touch device detected, using touch drag and drop');
             initTouchDragDrop();
         } else {
-            // Use jQuery UI for desktop
+            console.log('Desktop device detected, using jQuery UI drag and drop');
             initDesktopDragDrop();
         }
+
+        // Initialize score display
+        updateScore();
     }
 
-    // Custom touch drag and drop for iPhone/iPad
+    // Simple touch drag and drop implementation
     function initTouchDragDrop() {
-        let isDragging = false;
-        let currentDragElement = null;
-        let startX = 0;
-        let startY = 0;
-        let offsetX = 0;
-        let offsetY = 0;
+        console.log('Setting up touch drag and drop...');
+
+        $('.draggable-item').off('touchstart touchmove touchend click'); // Clear any existing handlers
 
         $('.draggable-item').each(function () {
-            const $element = $(this);
+            const $item = $(this);
+            let isDragging = false;
+            let startX, startY, offsetX, offsetY;
 
             // Touch start
-            $element.on('touchstart', function (e) {
+            $item.on('touchstart', function (e) {
+                console.log('Touch start on item:', $item.data('match'));
                 e.preventDefault();
+                e.stopPropagation();
+
                 const touch = e.originalEvent.touches[0];
                 const rect = this.getBoundingClientRect();
 
                 isDragging = true;
-                currentDragElement = $element;
                 startX = touch.clientX;
                 startY = touch.clientY;
                 offsetX = touch.clientX - rect.left;
                 offsetY = touch.clientY - rect.top;
 
                 // Visual feedback
-                $element.addClass('ui-draggable-dragging touch-dragging');
-                $element.css({
+                $item.addClass('dragging');
+                $item.css({
                     'position': 'fixed',
-                    'z-index': '1000',
-                    'pointer-events': 'none',
-                    'transform': 'scale(1.05) rotate(2deg)',
-                    'transition': 'none'
-                });
-
-                // Clone for visual effect
-                $element.data('original-position', {
-                    top: rect.top,
-                    left: rect.left
+                    'z-index': '9999',
+                    'transform': 'scale(1.1) rotate(3deg)',
+                    'transition': 'none',
+                    'left': (touch.clientX - offsetX) + 'px',
+                    'top': (touch.clientY - offsetY) + 'px'
                 });
             });
 
             // Touch move
-            $element.on('touchmove', function (e) {
-                if (!isDragging || currentDragElement !== $element) return;
+            $item.on('touchmove', function (e) {
+                if (!isDragging) return;
 
                 e.preventDefault();
+                e.stopPropagation();
+
                 const touch = e.originalEvent.touches[0];
 
-                $element.css({
-                    'left': touch.clientX - offsetX,
-                    'top': touch.clientY - offsetY
+                $item.css({
+                    'left': (touch.clientX - offsetX) + 'px',
+                    'top': (touch.clientY - offsetY) + 'px'
                 });
 
-                // Check for drop zones
-                checkDropZones(touch.clientX, touch.clientY);
+                // Check drop zones
+                $('.drop-area').removeClass('hover');
+                $('.drop-area').each(function () {
+                    const $zone = $(this);
+                    const rect = this.getBoundingClientRect();
+
+                    if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                        touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+                        $zone.addClass('hover');
+                    }
+                });
             });
 
             // Touch end
-            $element.on('touchend', function (e) {
-                if (!isDragging || currentDragElement !== $element) return;
+            $item.on('touchend', function (e) {
+                if (!isDragging) return;
 
+                console.log('Touch end on item:', $item.data('match'));
                 e.preventDefault();
-                const touch = e.originalEvent.changedTouches[0];
+                e.stopPropagation();
 
-                // Try to drop
-                const dropped = tryDrop($element, touch.clientX, touch.clientY);
+                const touch = e.originalEvent.changedTouches[0];
+                const itemMatch = $item.data('match');
+                let dropped = false;
+
+                // Check each drop zone
+                $('.drop-area').each(function () {
+                    const $zone = $(this);
+                    const zoneMatch = $zone.parent().data('match');
+                    const rect = this.getBoundingClientRect();
+
+                    if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
+                        touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+
+                        if (itemMatch === zoneMatch) {
+                            console.log('Correct drop!');
+                            handleCorrectMatch($item, $zone);
+                            dropped = true;
+                        } else {
+                            console.log('Incorrect drop!');
+                            handleIncorrectMatch($item, $zone);
+                            dropped = true;
+                        }
+                    }
+                });
 
                 if (!dropped) {
-                    // Revert to original position
-                    const originalPos = $element.data('original-position');
-                    $element.css({
+                    console.log('No drop zone hit, reverting...');
+                    $item.css({
                         'position': 'static',
                         'left': 'auto',
                         'top': 'auto',
                         'transform': 'scale(1)',
-                        'transition': 'all 0.3s ease',
-                        'pointer-events': 'auto'
+                        'transition': 'all 0.3s ease'
                     });
                 }
 
                 // Clean up
                 isDragging = false;
-                currentDragElement = null;
-                $element.removeClass('ui-draggable-dragging touch-dragging');
+                $item.removeClass('dragging');
+                $('.drop-area').removeClass('hover');
             });
         });
     }
@@ -150,14 +181,12 @@ $(document).ready(function () {
             tolerance: 'pointer',
             greedy: false,
             over: function (event, ui) {
-                // Smooth hover effect
                 $(this).css({
                     'transform': 'scale(1.02)',
                     'transition': 'all 0.2s ease'
                 });
             },
             out: function (event, ui) {
-                // Smooth out effect
                 $(this).css({
                     'transform': 'scale(1)',
                     'transition': 'all 0.2s ease'
@@ -169,13 +198,11 @@ $(document).ready(function () {
                 const itemMatch = draggedItem.data('match');
                 const dropZoneMatch = dropZone.parent().data('match');
 
-                // Reset drop zone transform
                 $(this).css({
                     'transform': 'scale(1)',
                     'transition': 'all 0.3s ease'
                 });
 
-                // Check if the match is correct
                 if (itemMatch === dropZoneMatch) {
                     handleCorrectMatch(draggedItem, dropZone);
                 } else {
@@ -183,48 +210,6 @@ $(document).ready(function () {
                 }
             }
         });
-
-        // Initialize score display
-        updateScore();
-    }
-
-    // Check drop zones during touch drag
-    function checkDropZones(x, y) {
-        $('.drop-area').removeClass('ui-droppable-hover');
-
-        $('.drop-area').each(function () {
-            const $dropZone = $(this);
-            const rect = this.getBoundingClientRect();
-
-            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-                $dropZone.addClass('ui-droppable-hover');
-            }
-        });
-    }
-
-    // Try to drop item in touch drag
-    function tryDrop($element, x, y) {
-        const itemMatch = $element.data('match');
-        let dropped = false;
-
-        $('.drop-area').each(function () {
-            const $dropZone = $(this);
-            const dropZoneMatch = $dropZone.parent().data('match');
-            const rect = this.getBoundingClientRect();
-
-            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-                if (itemMatch === dropZoneMatch) {
-                    handleCorrectMatch($element, $dropZone);
-                    dropped = true;
-                } else {
-                    handleIncorrectMatch($element, $dropZone);
-                    dropped = false;
-                }
-                return false; // Break the loop
-            }
-        });
-
-        return dropped;
     }
 
     function handleCorrectMatch(draggedItem, dropZone) {
@@ -239,7 +224,7 @@ $(document).ready(function () {
 
         // Add to drop zone with smooth animation
         const clonedItem = draggedItem.clone();
-        clonedItem.removeClass('ui-draggable ui-draggable-dragging');
+        clonedItem.removeClass('ui-draggable ui-draggable-dragging dragging');
         clonedItem.addClass('correct-match');
         clonedItem.css({
             'position': 'static',
@@ -294,7 +279,7 @@ $(document).ready(function () {
             dropZone.removeClass('incorrect-match');
         }, 600);
 
-        // Smooth revert animation
+        // Revert the item
         draggedItem.animate({
             left: 0,
             top: 0
