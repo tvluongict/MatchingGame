@@ -8,10 +8,10 @@ $(document).ready(function () {
     function initGame() {
         console.log('Initializing game...');
 
-        // Always use touch implementation for mobile devices
+        // Use tap-to-move system for touch devices
         if ('ontouchstart' in window) {
-            console.log('Touch device detected, using touch drag and drop');
-            initTouchDragDrop();
+            console.log('Touch device detected, using tap-to-move system');
+            initTapToMove();
         } else {
             console.log('Desktop device detected, using jQuery UI drag and drop');
             initDesktopDragDrop();
@@ -21,119 +21,65 @@ $(document).ready(function () {
         updateScore();
     }
 
-    // Simple touch drag and drop implementation
-    function initTouchDragDrop() {
-        console.log('Setting up touch drag and drop...');
+    // Tap-to-move system for touch devices (much more reliable)
+    function initTapToMove() {
+        console.log('Setting up tap-to-move system...');
 
-        $('.draggable-item').off('touchstart touchmove touchend click'); // Clear any existing handlers
+        $('.draggable-item').off(); // Clear any existing handlers
 
         $('.draggable-item').each(function () {
             const $item = $(this);
-            let isDragging = false;
-            let startX, startY, offsetX, offsetY;
 
-            // Touch start
+            // Add visual feedback for touch
             $item.on('touchstart', function (e) {
-                console.log('Touch start on item:', $item.data('match'));
-                e.preventDefault();
-                e.stopPropagation();
-
-                const touch = e.originalEvent.touches[0];
-                const rect = this.getBoundingClientRect();
-
-                isDragging = true;
-                startX = touch.clientX;
-                startY = touch.clientY;
-                offsetX = touch.clientX - rect.left;
-                offsetY = touch.clientY - rect.top;
-
-                // Visual feedback
-                $item.addClass('dragging');
-                $item.css({
-                    'position': 'fixed',
-                    'z-index': '9999',
-                    'transform': 'scale(1.1) rotate(3deg)',
-                    'transition': 'none',
-                    'left': (touch.clientX - offsetX) + 'px',
-                    'top': (touch.clientY - offsetY) + 'px'
-                });
+                $(this).addClass('touch-active');
             });
 
-            // Touch move
-            $item.on('touchmove', function (e) {
-                if (!isDragging) return;
-
-                e.preventDefault();
-                e.stopPropagation();
-
-                const touch = e.originalEvent.touches[0];
-
-                $item.css({
-                    'left': (touch.clientX - offsetX) + 'px',
-                    'top': (touch.clientY - offsetY) + 'px'
-                });
-
-                // Check drop zones
-                $('.drop-area').removeClass('hover');
-                $('.drop-area').each(function () {
-                    const $zone = $(this);
-                    const rect = this.getBoundingClientRect();
-
-                    if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
-                        touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
-                        $zone.addClass('hover');
-                    }
-                });
+            $item.on('touchend touchcancel', function (e) {
+                $(this).removeClass('touch-active');
             });
 
-            // Touch end
-            $item.on('touchend', function (e) {
-                if (!isDragging) return;
-
-                console.log('Touch end on item:', $item.data('match'));
+            // Main tap handler
+            $item.on('click touchend', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
 
-                const touch = e.originalEvent.changedTouches[0];
+                console.log('Item tapped:', $item.data('match'));
+
                 const itemMatch = $item.data('match');
-                let dropped = false;
+                let moved = false;
 
-                // Check each drop zone
+                // Try to find a correct drop zone first
                 $('.drop-area').each(function () {
                     const $zone = $(this);
                     const zoneMatch = $zone.parent().data('match');
-                    const rect = this.getBoundingClientRect();
 
-                    if (touch.clientX >= rect.left && touch.clientX <= rect.right &&
-                        touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
-
-                        if (itemMatch === zoneMatch) {
-                            console.log('Correct drop!');
-                            handleCorrectMatch($item, $zone);
-                            dropped = true;
-                        } else {
-                            console.log('Incorrect drop!');
-                            handleIncorrectMatch($item, $zone);
-                            dropped = true;
-                        }
+                    if (itemMatch === zoneMatch && $zone.children('.placeholder-text').length > 0) {
+                        console.log('Moving to correct zone');
+                        handleCorrectMatch($item, $zone);
+                        moved = true;
+                        return false; // Break the loop
                     }
                 });
 
-                if (!dropped) {
-                    console.log('No drop zone hit, reverting...');
-                    $item.css({
-                        'position': 'static',
-                        'left': 'auto',
-                        'top': 'auto',
-                        'transform': 'scale(1)',
-                        'transition': 'all 0.3s ease'
+                // If no correct zone found, try any empty zone
+                if (!moved) {
+                    $('.drop-area').each(function () {
+                        const $zone = $(this);
+
+                        if ($zone.children('.placeholder-text').length > 0) {
+                            console.log('Moving to empty zone');
+                            handleIncorrectMatch($item, $zone);
+                            moved = true;
+                            return false; // Break the loop
+                        }
                     });
                 }
 
-                // Clean up
-                isDragging = false;
-                $item.removeClass('dragging');
-                $('.drop-area').removeClass('hover');
+                if (!moved) {
+                    console.log('No empty zones available');
+                    showFeedback('All drop zones are full!', 'info');
+                }
             });
         });
     }
@@ -224,7 +170,7 @@ $(document).ready(function () {
 
         // Add to drop zone with smooth animation
         const clonedItem = draggedItem.clone();
-        clonedItem.removeClass('ui-draggable ui-draggable-dragging dragging');
+        clonedItem.removeClass('ui-draggable ui-draggable-dragging dragging touch-active');
         clonedItem.addClass('correct-match');
         clonedItem.css({
             'position': 'static',
@@ -279,7 +225,12 @@ $(document).ready(function () {
             dropZone.removeClass('incorrect-match');
         }, 600);
 
-        // Revert the item
+        // For touch devices, just show feedback without moving the item
+        if ('ontouchstart' in window) {
+            return; // Don't move the item, just show feedback
+        }
+
+        // For desktop, revert the item
         draggedItem.animate({
             left: 0,
             top: 0
@@ -304,34 +255,17 @@ $(document).ready(function () {
     function showFeedback(message, type) {
         const feedback = $('#feedback');
         feedback.removeClass('success error info').addClass(type).text(message);
+
+        // Auto-hide feedback after 3 seconds
+        setTimeout(() => {
+            feedback.fadeOut(500, function () {
+                $(this).removeClass('success error info').fadeIn(500);
+            });
+        }, 3000);
     }
 
     function resetGame() {
-        // Reset variables
-        score = 0;
-        matches = 0;
-        correctMatches.clear();
-
-        // Reset all draggable items
-        $('.draggable-item').removeClass('correct-match').draggable('enable');
-
-        // Clear all drop zones and reset their state
-        $('.drop-area').empty().html('<span class="placeholder-text">Drop items here</span>');
-        $('.drop-zone').removeClass('correct-match-zone');
-
-        // Reset score display
-        updateScore();
-
-        // Clear feedback
-        $('#feedback').empty().removeClass('success error info');
-
-        // Re-enable check answers button
-        $('#check-answers').prop('disabled', false);
-
-        // Recreate all draggable items in case some were removed
-        recreateDraggableItems();
-
-        // showFeedback('Game reset! Start matching the images!', 'info');
+        window.location.reload();
     }
 
     function recreateDraggableItems() {
@@ -356,14 +290,12 @@ $(document).ready(function () {
             $('.draggable-images').append(itemElement);
         });
 
-        // Reinitialize draggable functionality based on device type
+        // Reinitialize based on device type
         const isTouchDevice = 'ontouchstart' in window;
 
         if (isTouchDevice) {
-            // Reinitialize touch drag and drop
-            initTouchDragDrop();
+            initTapToMove();
         } else {
-            // Reinitialize desktop drag and drop
             initDesktopDragDrop();
         }
     }
@@ -387,10 +319,12 @@ $(document).ready(function () {
     // Add some visual enhancements
     $('.draggable-item').hover(
         function () {
-            $(this).css('transform', 'translateY(-2px)');
+            if (!('ontouchstart' in window)) { // Only for desktop
+                $(this).css('transform', 'translateY(-2px)');
+            }
         },
         function () {
-            if (!$(this).hasClass('correct-match')) {
+            if (!$(this).hasClass('correct-match') && !('ontouchstart' in window)) {
                 $(this).css('transform', 'translateY(0)');
             }
         }
@@ -409,26 +343,23 @@ $(document).ready(function () {
     // Handle orientation change for mobile devices
     $(window).on('orientationchange', function () {
         setTimeout(function () {
-            // Reinitialize drag and drop after orientation change
             const isTouchDevice = 'ontouchstart' in window;
             if (isTouchDevice) {
-                initTouchDragDrop();
+                initTapToMove();
             }
         }, 100);
     });
 
     // iPad-specific optimizations
     if (navigator.userAgent.match(/iPad/i)) {
-        // Increase touch target sizes for better iPad interaction
         $('.draggable-item, .drop-area').css({
             'min-height': '120px',
             'min-width': '120px'
         });
 
-        // Optimize for iPad viewport
         $('body').css({
-            'touch-action': 'none', // Prevent default touch behaviors
-            'user-select': 'none', // Prevent text selection
+            'touch-action': 'manipulation',
+            'user-select': 'none',
             '-webkit-user-select': 'none',
             '-webkit-touch-callout': 'none'
         });
@@ -436,13 +367,11 @@ $(document).ready(function () {
 
     // iPhone-specific optimizations
     if (navigator.userAgent.match(/iPhone/i)) {
-        // Optimize touch targets for iPhone
         $('.draggable-item, .drop-area').css({
             'min-height': '100px',
             'min-width': '100px'
         });
 
-        // Prevent iOS Safari zoom on double tap
         $('body').css({
             'touch-action': 'manipulation',
             '-webkit-touch-callout': 'none',
@@ -450,7 +379,6 @@ $(document).ready(function () {
             'user-select': 'none'
         });
 
-        // Optimize for iPhone viewport
         $('.game-container').css({
             'padding': '10px',
             'margin': '10px'
@@ -459,7 +387,6 @@ $(document).ready(function () {
 
     // General mobile optimizations
     if (window.innerWidth <= 767) {
-        // Adjust layout for small screens
         $('.path-section h3').css({
             'font-size': '1em',
             'padding': '8px'
