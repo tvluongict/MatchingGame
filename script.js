@@ -6,7 +6,7 @@ $(document).ready(function () {
 
     // Initialize the game
     function initGame() {
-        // Make draggable items draggable
+        // Make draggable items draggable with iPad support
         $('.draggable-item').draggable({
             revert: 'invalid',
             helper: 'original',
@@ -14,12 +14,19 @@ $(document).ready(function () {
             opacity: 0.8,
             zIndex: 1000,
             refreshPositions: true,
+            distance: 10, // Minimum distance before drag starts (helps with touch)
+            delay: 0, // No delay for touch devices
             drag: function (event, ui) {
                 // Smooth dragging with better visual feedback
                 ui.helper.css({
                     'transform': 'rotate(2deg)',
                     'box-shadow': '0 8px 25px rgba(0, 0, 0, 0.3)'
                 });
+
+                // Prevent scrolling on iPad during drag
+                if (event.originalEvent && event.originalEvent.touches) {
+                    event.originalEvent.preventDefault();
+                }
             },
             start: function (event, ui) {
                 $(this).addClass('ui-draggable-dragging');
@@ -27,6 +34,11 @@ $(document).ready(function () {
                     'transition': 'none',
                     'transform': 'scale(1.05)'
                 });
+
+                // Prevent scrolling on iPad during drag
+                if (event.originalEvent && event.originalEvent.touches) {
+                    event.originalEvent.preventDefault();
+                }
             },
             stop: function (event, ui) {
                 $(this).removeClass('ui-draggable-dragging');
@@ -119,6 +131,9 @@ $(document).ready(function () {
             'transition': 'transform 0.3s ease'
         });
 
+        // Keep the drop zone box visible by adding a success state
+        dropZone.parent().addClass('correct-match-zone');
+
         // Update score
         score += 10;
         matches++;
@@ -135,7 +150,7 @@ $(document).ready(function () {
         // Check if game is complete
         if (matches === totalMatches) {
             setTimeout(() => {
-                showFeedback('Congratulations! You completed the game!', 'success');
+                showFeedback('Xin chúc mừng! Bạn đã hoàn thành xuất sắc!', 'success');
                 $('#check-answers').prop('disabled', true);
             }, 1000);
         }
@@ -176,13 +191,6 @@ $(document).ready(function () {
     function showFeedback(message, type) {
         const feedback = $('#feedback');
         feedback.removeClass('success error info').addClass(type).text(message);
-
-        // Auto-hide after 3 seconds
-        setTimeout(() => {
-            feedback.fadeOut(500, function () {
-                $(this).removeClass('success error info').fadeIn(500);
-            });
-        }, 3000);
     }
 
     function resetGame() {
@@ -194,8 +202,9 @@ $(document).ready(function () {
         // Reset all draggable items
         $('.draggable-item').removeClass('correct-match').draggable('enable');
 
-        // Clear all drop zones
+        // Clear all drop zones and reset their state
         $('.drop-area').empty().html('<span class="placeholder-text">Drop items here</span>');
+        $('.drop-zone').removeClass('correct-match-zone');
 
         // Reset score display
         updateScore();
@@ -209,7 +218,7 @@ $(document).ready(function () {
         // Recreate all draggable items in case some were removed
         recreateDraggableItems();
 
-        showFeedback('Game reset! Start matching the images!', 'info');
+        // showFeedback('Game reset! Start matching the images!', 'info');
     }
 
     function recreateDraggableItems() {
@@ -218,10 +227,10 @@ $(document).ready(function () {
 
         // Recreate all draggable items
         const draggableItems = [
-            { match: 'cat', image: '/images/1.png', text: 'Cat' },
-            { match: 'run', image: '/images/2.png', text: 'Run' },
-            { match: 'big', image: '/images/3.png', text: 'Big' },
-            { match: 'book', image: '/images/4.png', text: 'Book' }
+            { match: 'cat1', image: '/images/fish.jpg', text: 'Cat' },
+            { match: 'cat2', image: '/images/fish.jpg', text: 'Cat' },
+            { match: 'cat3', image: '/images/fish.jpg', text: 'Cat' },
+            { match: 'cat4', image: '/images/fish.jpg', text: 'Cat' }
         ];
 
         draggableItems.forEach(item => {
@@ -271,7 +280,7 @@ $(document).ready(function () {
             showFeedback('All correct! You\'ve mastered grammar categories!', 'success');
         } else {
             const remaining = totalMatches - matches;
-            showFeedback(`You have ${remaining} more matches to complete!`, 'info');
+            showFeedback(`Bạn chưa hoàn thành!`, 'info');
         }
     }
 
@@ -304,10 +313,95 @@ $(document).ready(function () {
         }
     });
 
-    // Add touch support for mobile devices
+    // Add comprehensive touch support for iPad and iPhone
     if ('ontouchstart' in window) {
+        // Prevent default touch behaviors that interfere with drag and drop
+        $('.draggable-item').on('touchstart touchmove touchend', function (e) {
+            // Only prevent default for touch events during drag operations
+            if ($(this).hasClass('ui-draggable-dragging')) {
+                e.preventDefault();
+            }
+        });
+
+        // Improve touch responsiveness
         $('.draggable-item').on('touchstart', function (e) {
+            // Add visual feedback immediately on touch start
+            $(this).addClass('touch-active');
+
+            // Prevent iOS Safari zoom on double tap
             e.preventDefault();
+        });
+
+        $('.draggable-item').on('touchend touchcancel', function (e) {
+            // Remove visual feedback when touch ends
+            $(this).removeClass('touch-active');
+        });
+
+        // Prevent iOS zoom on double tap for all touch elements
+        $('.draggable-item, .drop-area').on('touchend', function (e) {
+            e.preventDefault();
+        });
+
+        // Handle orientation change for mobile devices
+        $(window).on('orientationchange', function () {
+            setTimeout(function () {
+                // Refresh draggable positions after orientation change
+                $('.draggable-item').draggable('refreshPositions');
+            }, 100);
+        });
+    }
+
+    // iPad-specific optimizations
+    if (navigator.userAgent.match(/iPad/i)) {
+        // Increase touch target sizes for better iPad interaction
+        $('.draggable-item, .drop-area').css({
+            'min-height': '120px',
+            'min-width': '120px'
+        });
+
+        // Optimize for iPad viewport
+        $('body').css({
+            'touch-action': 'none', // Prevent default touch behaviors
+            'user-select': 'none', // Prevent text selection
+            '-webkit-user-select': 'none',
+            '-webkit-touch-callout': 'none'
+        });
+    }
+
+    // iPhone-specific optimizations
+    if (navigator.userAgent.match(/iPhone/i)) {
+        // Optimize touch targets for iPhone
+        $('.draggable-item, .drop-area').css({
+            'min-height': '100px',
+            'min-width': '100px'
+        });
+
+        // Prevent iOS Safari zoom on double tap
+        $('body').css({
+            'touch-action': 'manipulation',
+            '-webkit-touch-callout': 'none',
+            '-webkit-user-select': 'none',
+            'user-select': 'none'
+        });
+
+        // Optimize for iPhone viewport
+        $('.game-container').css({
+            'padding': '10px',
+            'margin': '10px'
+        });
+    }
+
+    // General mobile optimizations
+    if (window.innerWidth <= 767) {
+        // Adjust layout for small screens
+        $('.path-section h3').css({
+            'font-size': '1em',
+            'padding': '8px'
+        });
+
+        $('.score-board').css({
+            'flex-direction': 'column',
+            'text-align': 'center'
         });
     }
 });

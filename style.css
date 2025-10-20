@@ -9,6 +9,14 @@ body {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     min-height: 100vh;
     padding: 20px;
+    /* iPad optimizations */
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
 }
 
 .game-container {
@@ -81,7 +89,6 @@ h1 {
 
 /* Path 2 - Drop Zones */
 .path-2 {
-    background: linear-gradient(135deg, #fff3e0 0%, #ffeaa7 100%);
     border-color: #FF9800;
 }
 
@@ -218,6 +225,138 @@ h1 {
     pointer-events: none;
 }
 
+/* iPad and touch device optimizations */
+.touch-active {
+    transform: scale(1.05) !important;
+    transition: transform 0.1s ease !important;
+}
+
+/* Improve touch targets for iPad */
+@media (min-width: 768px) and (max-width: 1024px) {
+
+    .draggable-item,
+    .drop-area {
+        min-height: 120px;
+        min-width: 120px;
+    }
+
+    .draggable-item img,
+    .reference-item img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .path-section {
+        min-height: 250px;
+    }
+}
+
+/* iPhone and mobile optimizations */
+@media (max-width: 767px) {
+    .game-container {
+        padding: 10px;
+        margin: 10px;
+        max-width: none;
+    }
+
+    .draggable-item,
+    .drop-area {
+        min-height: 100px;
+        min-width: 100px;
+        padding: 10px;
+    }
+
+    .draggable-item img,
+    .reference-item img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .path-section {
+        min-height: 180px;
+        padding: 15px;
+    }
+
+    .path-section h3 {
+        font-size: 1em;
+        padding: 8px;
+    }
+
+    .reference-images,
+    .draggable-images,
+    .drop-zones {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .score-board {
+        font-size: 0.9em;
+        padding: 10px;
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+
+    .game-controls button {
+        padding: 10px 20px;
+        margin: 5px;
+        font-size: 0.9em;
+    }
+
+    h1 {
+        font-size: 1.8em;
+        margin-bottom: 15px;
+    }
+
+    .instructions {
+        font-size: 0.9em;
+        margin-bottom: 15px;
+    }
+
+    /* iPhone-specific touch improvements */
+    .draggable-item {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+    }
+
+    /* Better spacing for iPhone */
+    .game-area {
+        gap: 15px;
+    }
+
+    .feedback {
+        font-size: 0.9em;
+        padding: 10px;
+        min-height: 40px;
+    }
+}
+
+/* iPhone landscape orientation */
+@media (max-width: 767px) and (orientation: landscape) {
+    .path-section {
+        min-height: 150px;
+    }
+
+    .reference-images,
+    .draggable-images,
+    .drop-zones {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+    }
+
+    .draggable-item,
+    .drop-area {
+        min-height: 80px;
+        min-width: 80px;
+    }
+
+    .draggable-item img,
+    .reference-item img {
+        width: 60px;
+        height: 60px;
+    }
+}
+
 .draggable-item img {
     width: 100px;
     height: 100px;
@@ -238,6 +377,18 @@ h1 {
     background: #d4edda !important;
     border-color: #28a745 !important;
     animation: correctPulse 0.6s ease-in-out;
+}
+
+/* Correct match zone styling */
+.correct-match-zone {
+    background: #d4edda !important;
+    border-color: #28a745 !important;
+    box-shadow: 0 0 10px rgba(40, 167, 69, 0.3);
+}
+
+.correct-match-zone .drop-area {
+    background: #c3e6cb !important;
+    border-color: #28a745 !important;
 }
 
 @keyframes correctPulse {
