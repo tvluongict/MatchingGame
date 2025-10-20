@@ -6,7 +6,109 @@ $(document).ready(function () {
 
     // Initialize the game
     function initGame() {
-        // Make draggable items draggable with iPad support
+        // Check if device supports touch
+        const isTouchDevice = 'ontouchstart' in window;
+
+        if (isTouchDevice) {
+            // Use custom touch drag and drop for mobile devices
+            initTouchDragDrop();
+        } else {
+            // Use jQuery UI for desktop
+            initDesktopDragDrop();
+        }
+    }
+
+    // Custom touch drag and drop for iPhone/iPad
+    function initTouchDragDrop() {
+        let isDragging = false;
+        let currentDragElement = null;
+        let startX = 0;
+        let startY = 0;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        $('.draggable-item').each(function () {
+            const $element = $(this);
+
+            // Touch start
+            $element.on('touchstart', function (e) {
+                e.preventDefault();
+                const touch = e.originalEvent.touches[0];
+                const rect = this.getBoundingClientRect();
+
+                isDragging = true;
+                currentDragElement = $element;
+                startX = touch.clientX;
+                startY = touch.clientY;
+                offsetX = touch.clientX - rect.left;
+                offsetY = touch.clientY - rect.top;
+
+                // Visual feedback
+                $element.addClass('ui-draggable-dragging touch-dragging');
+                $element.css({
+                    'position': 'fixed',
+                    'z-index': '1000',
+                    'pointer-events': 'none',
+                    'transform': 'scale(1.05) rotate(2deg)',
+                    'transition': 'none'
+                });
+
+                // Clone for visual effect
+                $element.data('original-position', {
+                    top: rect.top,
+                    left: rect.left
+                });
+            });
+
+            // Touch move
+            $element.on('touchmove', function (e) {
+                if (!isDragging || currentDragElement !== $element) return;
+
+                e.preventDefault();
+                const touch = e.originalEvent.touches[0];
+
+                $element.css({
+                    'left': touch.clientX - offsetX,
+                    'top': touch.clientY - offsetY
+                });
+
+                // Check for drop zones
+                checkDropZones(touch.clientX, touch.clientY);
+            });
+
+            // Touch end
+            $element.on('touchend', function (e) {
+                if (!isDragging || currentDragElement !== $element) return;
+
+                e.preventDefault();
+                const touch = e.originalEvent.changedTouches[0];
+
+                // Try to drop
+                const dropped = tryDrop($element, touch.clientX, touch.clientY);
+
+                if (!dropped) {
+                    // Revert to original position
+                    const originalPos = $element.data('original-position');
+                    $element.css({
+                        'position': 'static',
+                        'left': 'auto',
+                        'top': 'auto',
+                        'transform': 'scale(1)',
+                        'transition': 'all 0.3s ease',
+                        'pointer-events': 'auto'
+                    });
+                }
+
+                // Clean up
+                isDragging = false;
+                currentDragElement = null;
+                $element.removeClass('ui-draggable-dragging touch-dragging');
+            });
+        });
+    }
+
+    // Desktop drag and drop using jQuery UI
+    function initDesktopDragDrop() {
         $('.draggable-item').draggable({
             revert: 'invalid',
             helper: 'original',
@@ -14,19 +116,11 @@ $(document).ready(function () {
             opacity: 0.8,
             zIndex: 1000,
             refreshPositions: true,
-            distance: 10, // Minimum distance before drag starts (helps with touch)
-            delay: 0, // No delay for touch devices
             drag: function (event, ui) {
-                // Smooth dragging with better visual feedback
                 ui.helper.css({
                     'transform': 'rotate(2deg)',
                     'box-shadow': '0 8px 25px rgba(0, 0, 0, 0.3)'
                 });
-
-                // Prevent scrolling on iPad during drag
-                if (event.originalEvent && event.originalEvent.touches) {
-                    event.originalEvent.preventDefault();
-                }
             },
             start: function (event, ui) {
                 $(this).addClass('ui-draggable-dragging');
@@ -34,11 +128,6 @@ $(document).ready(function () {
                     'transition': 'none',
                     'transform': 'scale(1.05)'
                 });
-
-                // Prevent scrolling on iPad during drag
-                if (event.originalEvent && event.originalEvent.touches) {
-                    event.originalEvent.preventDefault();
-                }
             },
             stop: function (event, ui) {
                 $(this).removeClass('ui-draggable-dragging');
@@ -97,6 +186,45 @@ $(document).ready(function () {
 
         // Initialize score display
         updateScore();
+    }
+
+    // Check drop zones during touch drag
+    function checkDropZones(x, y) {
+        $('.drop-area').removeClass('ui-droppable-hover');
+
+        $('.drop-area').each(function () {
+            const $dropZone = $(this);
+            const rect = this.getBoundingClientRect();
+
+            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                $dropZone.addClass('ui-droppable-hover');
+            }
+        });
+    }
+
+    // Try to drop item in touch drag
+    function tryDrop($element, x, y) {
+        const itemMatch = $element.data('match');
+        let dropped = false;
+
+        $('.drop-area').each(function () {
+            const $dropZone = $(this);
+            const dropZoneMatch = $dropZone.parent().data('match');
+            const rect = this.getBoundingClientRect();
+
+            if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+                if (itemMatch === dropZoneMatch) {
+                    handleCorrectMatch($element, $dropZone);
+                    dropped = true;
+                } else {
+                    handleIncorrectMatch($element, $dropZone);
+                    dropped = false;
+                }
+                return false; // Break the loop
+            }
+        });
+
+        return dropped;
     }
 
     function handleCorrectMatch(draggedItem, dropZone) {
@@ -243,36 +371,16 @@ $(document).ready(function () {
             $('.draggable-images').append(itemElement);
         });
 
-        // Reinitialize draggable functionality
-        $('.draggable-item').draggable({
-            revert: 'invalid',
-            helper: 'original',
-            cursor: 'move',
-            opacity: 0.8,
-            zIndex: 1000,
-            refreshPositions: true,
-            drag: function (event, ui) {
-                // Smooth dragging with better visual feedback
-                ui.helper.css({
-                    'transform': 'rotate(2deg)',
-                    'box-shadow': '0 8px 25px rgba(0, 0, 0, 0.3)'
-                });
-            },
-            start: function (event, ui) {
-                $(this).addClass('ui-draggable-dragging');
-                $(this).css({
-                    'transition': 'none',
-                    'transform': 'scale(1.05)'
-                });
-            },
-            stop: function (event, ui) {
-                $(this).removeClass('ui-draggable-dragging');
-                $(this).css({
-                    'transition': 'all 0.3s ease',
-                    'transform': 'scale(1)'
-                });
-            }
-        });
+        // Reinitialize draggable functionality based on device type
+        const isTouchDevice = 'ontouchstart' in window;
+
+        if (isTouchDevice) {
+            // Reinitialize touch drag and drop
+            initTouchDragDrop();
+        } else {
+            // Reinitialize desktop drag and drop
+            initDesktopDragDrop();
+        }
     }
 
     function checkAnswers() {
@@ -313,43 +421,16 @@ $(document).ready(function () {
         }
     });
 
-    // Add comprehensive touch support for iPad and iPhone
-    if ('ontouchstart' in window) {
-        // Prevent default touch behaviors that interfere with drag and drop
-        $('.draggable-item').on('touchstart touchmove touchend', function (e) {
-            // Only prevent default for touch events during drag operations
-            if ($(this).hasClass('ui-draggable-dragging')) {
-                e.preventDefault();
+    // Handle orientation change for mobile devices
+    $(window).on('orientationchange', function () {
+        setTimeout(function () {
+            // Reinitialize drag and drop after orientation change
+            const isTouchDevice = 'ontouchstart' in window;
+            if (isTouchDevice) {
+                initTouchDragDrop();
             }
-        });
-
-        // Improve touch responsiveness
-        $('.draggable-item').on('touchstart', function (e) {
-            // Add visual feedback immediately on touch start
-            $(this).addClass('touch-active');
-
-            // Prevent iOS Safari zoom on double tap
-            e.preventDefault();
-        });
-
-        $('.draggable-item').on('touchend touchcancel', function (e) {
-            // Remove visual feedback when touch ends
-            $(this).removeClass('touch-active');
-        });
-
-        // Prevent iOS zoom on double tap for all touch elements
-        $('.draggable-item, .drop-area').on('touchend', function (e) {
-            e.preventDefault();
-        });
-
-        // Handle orientation change for mobile devices
-        $(window).on('orientationchange', function () {
-            setTimeout(function () {
-                // Refresh draggable positions after orientation change
-                $('.draggable-item').draggable('refreshPositions');
-            }, 100);
-        });
-    }
+        }, 100);
+    });
 
     // iPad-specific optimizations
     if (navigator.userAgent.match(/iPad/i)) {

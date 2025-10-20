@@ -231,6 +231,12 @@ h1 {
     transition: transform 0.1s ease !important;
 }
 
+.touch-dragging {
+    pointer-events: none !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3) !important;
+    opacity: 0.8 !important;
+}
+
 /* Improve touch targets for iPad */
 @media (min-width: 768px) and (max-width: 1024px) {
 
