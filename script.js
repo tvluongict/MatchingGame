@@ -68,7 +68,7 @@ $(document).ready(function () {
             const deltaY = Math.abs(touch.clientY - touchStartPos.y);
 
             if (deltaX > 10 || deltaY > 10) {
-                if (!isDragging) {
+                if (!isDragging && dragElement) {
                     isDragging = true;
                     dragElement.addClass('touch-dragging');
                     dragElement.css({
