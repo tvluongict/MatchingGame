@@ -155,7 +155,7 @@ h1 {
     background: white;
     border: 2px dashed #FF9800;
     border-radius: 10px;
-    padding: 15px;
+    padding: 0;
     text-align: center;
     transition: all 0.3s ease;
     min-height: 140px;
@@ -201,8 +201,7 @@ h1 {
 .draggable-item {
     background: white;
     border: 2px solid #2196F3;
-    border-radius: 10px;
-    padding: 15px;
+    border-radius: 10px;    
     text-align: center;
     cursor: move;
     transition: all 0.3s ease;
