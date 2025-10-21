@@ -195,8 +195,6 @@ $(document).ready(function () {
         matches++;
         updateScore();
 
-        // Show feedback
-        showFeedback('Correct! Great job!', 'success');
 
         // Remove the original draggable item from Path 3
         draggedItem.fadeOut(500, function () {
@@ -252,13 +250,6 @@ $(document).ready(function () {
     function showFeedback(message, type) {
         const feedback = $('#feedback');
         feedback.removeClass('success error info').addClass(type).text(message);
-
-        // Auto-hide feedback after 3 seconds
-        setTimeout(() => {
-            feedback.fadeOut(500, function () {
-                $(this).removeClass('success error info').fadeIn(500);
-            });
-        }, 3000);
     }
 
     function resetGame() {
