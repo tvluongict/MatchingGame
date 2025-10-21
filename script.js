@@ -161,10 +161,7 @@ $(document).ready(function () {
     function handleCorrectMatch(draggedItem, dropZone) {
         // Check if this item is already correctly placed
         const itemId = draggedItem.data('match');
-        if (correctMatches.has(itemId)) {
-            return; // Already correctly placed
-        }
-
+        
         // Mark as correctly placed
         correctMatches.add(itemId);
 
