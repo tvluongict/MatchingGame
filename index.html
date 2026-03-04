@@ -188,6 +188,7 @@
             { id: 2, src: "/images/img-3-l.jpg" },
             { id: 2, src: "/images/img-4-l.jpg" },
         ];
+
         const images = [
             { id: 1, src: "/images/img-1-r.jpg" },
             { id: 2, src: "/images/img-3-r.jpg" },
@@ -196,9 +197,11 @@
         const leftCol = document.getElementById("left");
         const rightCol = document.getElementById("right");
         const svg = document.getElementById("svg");
+        const game = document.getElementById("game");
 
         let selectedLeft = null;
         let currentLine = null;
+        let drawing = false;
 
         function shuffle(arr) {
             return arr.sort(() => Math.random() - 0.5);
@@ -217,7 +220,7 @@
                 el.src = img.src;
                 el.classList.add("item");
                 el.dataset.id = img.id;
-                el.addEventListener("click", selectLeft);
+                el.addEventListener("pointerdown", startDraw);
                 leftCol.appendChild(el);
             });
 
@@ -226,27 +229,28 @@
                 el.src = img.src;
                 el.classList.add("item");
                 el.dataset.id = img.id;
-                el.addEventListener("click", selectRight);
                 rightCol.appendChild(el);
             });
         }
 
         function getCenter(el) {
             const rect = el.getBoundingClientRect();
-            const parentRect = document.getElementById("game").getBoundingClientRect();
+            const parentRect = game.getBoundingClientRect();
             return {
                 x: rect.left - parentRect.left + rect.width / 2,
                 y: rect.top - parentRect.top + rect.height / 2
             };
         }
 
-        function selectLeft() {
+        function startDraw(e) {
             if (this.classList.contains("correct")) return;
 
+            e.preventDefault();
+
             selectedLeft = this;
+            drawing = true;
 
             const pos = getCenter(this);
-
             const randomColor = getRandomPastel();
 
             currentLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -256,43 +260,53 @@
             currentLine.setAttribute("y2", pos.y);
             currentLine.setAttribute("stroke", randomColor);
             currentLine.setAttribute("stroke-width", "8");
+            currentLine.setAttribute("stroke-linecap", "round");
 
             svg.appendChild(currentLine);
 
-            document.addEventListener("mousemove", drawLine);
+            document.addEventListener("pointermove", drawLine);
+            document.addEventListener("pointerup", endDraw);
         }
 
         function drawLine(e) {
-            if (!currentLine) return;
+            if (!drawing || !currentLine) return;
 
-            const parentRect = document.getElementById("game").getBoundingClientRect();
+            const parentRect = game.getBoundingClientRect();
             currentLine.setAttribute("x2", e.clientX - parentRect.left);
             currentLine.setAttribute("y2", e.clientY - parentRect.top);
         }
 
-        function selectRight() {
-            if (!selectedLeft) return;
+        function endDraw(e) {
+            if (!drawing) return;
 
-            const leftId = selectedLeft.dataset.id;
-            const rightId = this.dataset.id;
+            drawing = false;
 
-            if (leftId === rightId) {
-                const pos = getCenter(this);
+            const element = document.elementFromPoint(e.clientX, e.clientY);
+
+            if (
+                element &&
+                element.parentElement === rightCol &&
+                selectedLeft &&
+                element.dataset.id === selectedLeft.dataset.id
+            ) {
+                const pos = getCenter(element);
                 currentLine.setAttribute("x2", pos.x);
                 currentLine.setAttribute("y2", pos.y);
 
                 selectedLeft.classList.add("correct");
-                this.classList.add("correct");
-
-                selectedLeft = null;
-                currentLine = null;
-                document.removeEventListener("mousemove", drawLine);
+                element.classList.add("correct");
             } else {
                 svg.removeChild(currentLine);
-                selectedLeft = null;
-                currentLine = null;
-                document.removeEventListener("mousemove", drawLine);
             }
+
+            resetDraw();
+        }
+
+        function resetDraw() {
+            selectedLeft = null;
+            currentLine = null;
+            document.removeEventListener("pointermove", drawLine);
+            document.removeEventListener("pointerup", endDraw);
         }
 
         createGame();
