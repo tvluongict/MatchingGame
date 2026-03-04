@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>KHOANH TRÒN HÌNH</title>
+
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, #eaf6ff 0%, #ffffff 100%);
+            font-family: "Comic Sans MS", "Arial Rounded MT Bold", sans-serif;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        .header {
+            position: relative;
+            padding: 10px 20px;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 2px;
+
+            font-family: 'Baloo 2', cursive;
+            font-size: 44px;
+            color: #ff6b81;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.15);
+
+            /* Soft pastel gradient */
+            background: linear-gradient(135deg,
+                    #ffd6e0,
+                    #d0f4ff);
+
+            border-radius: 0 0 60px 60px;
+
+            box-shadow:
+                0 15px 30px rgba(0, 0, 0, 0.08);
+
+            overflow: hidden;
+        }
+
+        .header span {
+            display: inline-block;
+            background: linear-gradient(90deg,
+                    #ff6b6b,
+                    #feca57,
+                    #48dbfb,
+                    #1dd1a1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Soft decorative bubbles */
+        .header::before,
+        .header::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+        }
+
+        .header::before {
+            width: 140px;
+            height: 140px;
+            top: -40px;
+            left: 10%;
+        }
+
+        .header::after {
+            width: 100px;
+            height: 100px;
+            bottom: -30px;
+            right: 15%;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 90vh;
+        }
+
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 40px;
+            padding: 25px;
+        }
+
+        /* iPad dọc nhỏ hơn */
+        @media (max-width: 900px) {
+            .image-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* iPhone */
+        @media (max-width: 600px) {
+            .image-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .img-item {
+            position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .img-item img {
+            width: 100%;
+            border-radius: 20px;
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease;
+        }
+
+        /* Hiệu ứng hover (khi test trên desktop) */
+        .img-item:hover img {
+            transform: scale(1.05);
+        }
+
+        canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        /* Khi được chọn */
+        .selected img {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 6px #ff4fa3,
+                0 0 20px rgba(255, 79, 163, 0.6);
+        }
+
+        /* Animation nhún nhẹ */
+        .selected {
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .img-item {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            /* Luôn vuông */
+            overflow: hidden;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .img-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* Không méo ảnh */
+            border-radius: 20px;
+            user-select: none;
+            -webkit-user-drag: none;
+            pointer-events: none;
+            transition: transform 0.2s ease;
+        }
+
+        /* Hover desktop */
+        .img-item:hover img {
+            transform: scale(1.05);
+        }
+
+        /* Khi được chọn */
+        .selected {
+            box-shadow: 0 0 0 6px #ff4fa3,
+                0 0 25px rgba(255, 79, 163, 0.6);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        🌈 Bài Tập KHOANH TRÒN Hình ☁
+    </div>
+
+    <div class="game-container">
+        <div class="image-grid" id="imageGrid"></div>
+        <canvas id="drawCanvas"></canvas>
+    </div>
+
+    <script>
+        let activeImage = null;
+        let activeRect = null;
+
+        const imageArray = [
+            "/images/3/1.jpg",
+            "/images/3/2.jpg",
+            "/images/3/3.jpg",
+            "/images/3/4.jpg",
+            "/images/3/5.jpg",
+            "/images/3/6.jpg",
+            "/images/3/7.jpg",
+            "/images/3/8.jpg",
+            "/images/3/9.jpg",
+            "/images/3/10.jpg",
+        ];
+
+        // random 6 hình
+        function getRandomImages(arr, num) {
+            return [...arr].sort(() => 0.5 - Math.random()).slice(0, num);
+        }
+
+        function getTouchPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const touch = e.touches[0];
+            return {
+                x: touch.clientX - rect.left,
+                y: touch.clientY - rect.top
+            };
+        }
+
+        function getImageAtPoint(x, y) {
+            const images = document.querySelectorAll(".img-item");
+
+            for (let item of images) {
+                const rect = item.getBoundingClientRect();
+                if (
+                    x > rect.left &&
+                    x < rect.right &&
+                    y > rect.top &&
+                    y < rect.bottom
+                ) {
+                    return { item, rect };
+                }
+            }
+            return null;
+        }
+
+        const grid = document.getElementById("imageGrid");
+        const selectedImages = getRandomImages(imageArray, 10);
+
+        selectedImages.forEach(src => {
+            const div = document.createElement("div");
+            div.className = "img-item";
+            div.innerHTML = `<img src="${src}" />`;
+            grid.appendChild(div);
+        });
+
+        // setup canvas
+        const canvas = document.getElementById("drawCanvas");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = "red";
+        ctx.lineCap = "round";
+
+        let drawing = false;
+        let pathPoints = [];
+
+        // Touch Events (mượt hơn cho iPad)
+        canvas.addEventListener("touchstart", e => {
+            const touch = e.touches[0];
+
+            const found = getImageAtPoint(touch.clientX, touch.clientY);
+            if (!found) return; // không nằm trong image → không vẽ
+
+            activeImage = found.item;
+            activeRect = found.rect;
+
+            drawing = true;
+            pathPoints = [];
+            ctx.beginPath();
+
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+
+            ctx.moveTo(x, y);
+            pathPoints.push({ x, y });
+
+            e.preventDefault();
+        });
+
+        canvas.addEventListener("touchmove", e => {
+            if (!drawing || !activeRect) return;
+
+            const touch = e.touches[0];
+
+            // Nếu kéo ra khỏi image thì dừng vẽ
+            if (
+                touch.clientX < activeRect.left ||
+                touch.clientX > activeRect.right ||
+                touch.clientY < activeRect.top ||
+                touch.clientY > activeRect.bottom
+            ) {
+                drawing = false;
+                return;
+            }
+
+            const rect = canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            pathPoints.push({ x, y });
+
+            e.preventDefault();
+        });
+
+        canvas.addEventListener("touchend", () => {
+            if (!activeImage) return;
+
+            activeImage.classList.toggle("selected");
+
+            drawing = false;
+            activeImage = null;
+            activeRect = null;
+        });
+        // kiểm tra xem khoanh trúng hình nào
+        function checkSelection() {
+            const images = document.querySelectorAll(".img-item");
+
+            images.forEach(item => {
+                const rect = item.getBoundingClientRect();
+
+                const isInside = pathPoints.some(p =>
+                    p.x > rect.left &&
+                    p.x < rect.right &&
+                    p.y > rect.top &&
+                    p.y < rect.bottom
+                );
+
+                if (isInside) {
+                    item.classList.toggle("selected");
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>
