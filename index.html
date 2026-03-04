@@ -6,6 +6,14 @@
     <title>Matching Game With Line</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap" rel="stylesheet">
     <style>
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            overscroll-behavior: none;
+            touch-action: none;
+        }
+
         body {
             font-family: Arial;
             text-align: center;
@@ -165,6 +173,12 @@
             height: 100%;
             pointer-events: none;
             z-index: 1000;
+            will-change: transform;
+        }
+
+        #game {
+            position: relative;
+            touch-action: none;
         }
     </style>
 </head>
@@ -202,6 +216,10 @@
         let selectedLeft = null;
         let currentLine = null;
         let drawing = false;
+
+        let latestX = 0;
+        let latestY = 0;
+        let animationFrame = null;
 
         function shuffle(arr) {
             return arr.sort(() => Math.random() - 0.5);
@@ -251,34 +269,47 @@
             drawing = true;
 
             const pos = getCenter(this);
-            const randomColor = getRandomPastel();
+            const color = getRandomPastel();
 
             currentLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
             currentLine.setAttribute("x1", pos.x);
             currentLine.setAttribute("y1", pos.y);
             currentLine.setAttribute("x2", pos.x);
             currentLine.setAttribute("y2", pos.y);
-            currentLine.setAttribute("stroke", randomColor);
+            currentLine.setAttribute("stroke", color);
             currentLine.setAttribute("stroke-width", "8");
             currentLine.setAttribute("stroke-linecap", "round");
 
             svg.appendChild(currentLine);
 
-            document.addEventListener("pointermove", drawLine);
+            document.addEventListener("pointermove", trackPointer);
             document.addEventListener("pointerup", endDraw);
         }
 
-        function drawLine(e) {
-            if (!drawing || !currentLine) return;
+        function trackPointer(e) {
+            latestX = e.clientX;
+            latestY = e.clientY;
+
+            if (!animationFrame) {
+                animationFrame = requestAnimationFrame(updateLine);
+            }
+        }
+
+        function updateLine() {
+            if (!drawing || !currentLine) {
+                animationFrame = null;
+                return;
+            }
 
             const parentRect = game.getBoundingClientRect();
-            currentLine.setAttribute("x2", e.clientX - parentRect.left);
-            currentLine.setAttribute("y2", e.clientY - parentRect.top);
+
+            currentLine.setAttribute("x2", latestX - parentRect.left);
+            currentLine.setAttribute("y2", latestY - parentRect.top);
+
+            animationFrame = null;
         }
 
         function endDraw(e) {
-            if (!drawing) return;
-
             drawing = false;
 
             const element = document.elementFromPoint(e.clientX, e.clientY);
@@ -305,7 +336,7 @@
         function resetDraw() {
             selectedLeft = null;
             currentLine = null;
-            document.removeEventListener("pointermove", drawLine);
+            document.removeEventListener("pointermove", trackPointer);
             document.removeEventListener("pointerup", endDraw);
         }
 
