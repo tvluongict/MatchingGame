@@ -23,7 +23,7 @@
             letter-spacing: 2px;
 
             font-family: 'Baloo 2', cursive;
-            font-size: 44px;
+            font-size: 24px;
             color: #ff6b81;
             text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.15);
 
@@ -196,7 +196,7 @@
 <body>
 
     <div class="header">
-        🌈 Bài Tập KHOANH TRÒN Hình ☁
+        🌈 Khoanh tròn phương tiện xe máy, xe ô tô ☁
     </div>
 
     <div class="game-container">
@@ -258,6 +258,15 @@
         selectedImages.forEach(src => {
             const div = document.createElement("div");
             div.className = "img-item";
+
+            if (src === "/images/3/9.jpg") {
+                div.classList.add("disabled");
+            }
+
+            if (src === "/images/3/10.jpg") {
+                div.classList.add("disabled");
+            }
+
             div.innerHTML = `<img src="${src}" />`;
             grid.appendChild(div);
         });
@@ -286,6 +295,11 @@
 
             const found = getImageAtPoint(touch.clientX, touch.clientY);
             if (!found) return; // không nằm trong image → không vẽ
+
+            // ❌ Nếu là image bị khóa thì không cho vẽ
+            if (found.item.classList.contains("disabled")) {
+                return;
+            }
 
             activeImage = found.item;
             activeRect = found.rect;
