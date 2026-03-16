@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <meta charset="UTF-8">
     <title>NỐI HÌNH</title>
@@ -35,7 +36,7 @@
         }
 
         .button {
-            border: 5px solid orange;
+            border: 0 solid orange;
             margin: 5px;
             padding: 3px 8px;
             background: orange;
@@ -168,7 +169,13 @@
         <div class="column" id="right"></div>
     </div>
 
+    <audio id="correctAudioPlayer" src="/audio/correct.mp3" style="display:none;"></audio>
+    <audio id="incorrectAudioPlayer" src="/audio/incorrect.mp3" style="display:none;"></audio>
+
     <script>
+        window.correctAudio = document.getElementById("correctAudioPlayer");
+        window.incorrectAudio = document.getElementById("incorrectAudioPlayer");
+
         /* IMAGES */
 
         const leftImages = [
@@ -310,11 +317,26 @@
                     currentLine.setAttribute("y2", pos.y)
                     selected.classList.add("correct")
                     element.classList.add("correct")
+
+                    if (window.correctAudio) {
+                        window.correctAudio.currentTime = 0;
+                        window.correctAudio.play()
+                    }
                 } else {
-                    svg.removeChild(currentLine)
+                    if (window.incorrectAudio) {
+                        window.incorrectAudio.currentTime = 0;
+                        window.incorrectAudio.play();
+                    }
+
+                    //svg.removeChild(currentLine)
                 }
 
             } else {
+                if (window.incorrectAudio) {
+                    window.incorrectAudio.currentTime = 0;
+                    window.incorrectAudio.play();
+                }
+
                 svg.removeChild(currentLine)
             }
 
@@ -336,4 +358,5 @@
 
     </script>
 </body>
+
 </html>
