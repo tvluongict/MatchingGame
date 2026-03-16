@@ -174,7 +174,13 @@
 
     <div class="game-board" id="gameBoard"></div>
 
+    <audio id="correctAudioPlayer" src="/audio/correct.mp3" style="display:none;"></audio>
+    <audio id="incorrectAudioPlayer" src="/audio/incorrect.mp3" style="display:none;"></audio>
+
     <script>
+        window.correctAudio = document.getElementById("correctAudioPlayer");
+        window.incorrectAudio = document.getElementById("incorrectAudioPlayer");
+
         const images = [
             "/images/index5/1.jpg",
             "/images/index5/2.jpg",
@@ -229,8 +235,18 @@
                 secondCard.querySelector("img").src;
 
             if (isMatch) {
+                if (window.correctAudio) {
+                    window.correctAudio.currentTime = 0;
+                    window.correctAudio.play()
+                }
+
                 resetTurn();
             } else {
+                if (window.incorrectAudio) {
+                    window.incorrectAudio.currentTime = 0;
+                    window.incorrectAudio.play();
+                }
+
                 setTimeout(() => {
                     firstCard.classList.remove("flip");
                     secondCard.classList.remove("flip");
