@@ -108,7 +108,7 @@
 
         /* Right column color */
         #right .item {
-            background: #55efc4;            
+            background: #55efc4;
         }
 
         .item:hover {
@@ -170,7 +170,14 @@
         <div class="column" id="right"></div>
     </div>
 
+    <audio id="correctAudioPlayer" src="/audio/correct.mp3" style="display:none;"></audio>
+    <audio id="incorrectAudioPlayer" src="/audio/incorrect.mp3" style="display:none;"></audio>
+
+
     <script>
+        window.correctAudio = document.getElementById("correctAudioPlayer");
+        window.incorrectAudio = document.getElementById("incorrectAudioPlayer");
+
         const leftImages = [
             { id: 1, src: "/images/index4/1-A.png" },
             { id: 2, src: "/images/index4/1-B.png" },
@@ -287,6 +294,8 @@
         }
 
         function endDraw(e) {
+            console.log("endDraw: 1");
+
             drawing = false;
 
             const element = document.elementFromPoint(e.clientX, e.clientY);
@@ -303,7 +312,17 @@
 
                 selectedLeft.classList.add("correct");
                 element.classList.add("correct");
+
+                if (window.correctAudio) {
+                    window.correctAudio.currentTime = 0;
+                    window.correctAudio.play()
+                }
             } else {
+                if (window.incorrectAudio) {
+                    window.incorrectAudio.currentTime = 0;
+                    window.incorrectAudio.play();
+                }
+
                 svg.removeChild(currentLine);
             }
 
