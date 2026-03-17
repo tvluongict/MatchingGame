@@ -178,6 +178,20 @@
         window.correctAudio = document.getElementById("correctAudioPlayer");
         window.incorrectAudio = document.getElementById("incorrectAudioPlayer");
 
+        function playAudio(audio) {
+            if (!audio) return;
+
+            // Clone the node to allow rapid consecutive plays
+            const clone = audio.cloneNode();
+            clone.currentTime = 0;
+            const playPromise = clone.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(err => {
+                    console.log("Audio playback failed:", err);
+                });
+            }
+        }
+
         const leftImages = [
             { id: 1, src: "/images/index4/1-A.png" },
             { id: 2, src: "/images/index4/1-B.png" },
@@ -313,16 +327,9 @@
                 selectedLeft.classList.add("correct");
                 element.classList.add("correct");
 
-                if (window.correctAudio) {
-                    window.correctAudio.currentTime = 0;
-                    window.correctAudio.play()
-                }
+                playAudio(window.correctAudio);
             } else {
-                if (window.incorrectAudio) {
-                    window.incorrectAudio.currentTime = 0;
-                    window.incorrectAudio.play();
-                }
-
+                playAudio(window.incorrectAudio);
                 svg.removeChild(currentLine);
             }
 
