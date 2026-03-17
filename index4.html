@@ -179,7 +179,10 @@
         window.incorrectAudio = document.getElementById("incorrectAudioPlayer");
 
         function playAudio(audio) {
-            if (!audio) return;
+            if (!audio) {
+                alert("No audio");
+                return;
+            }
 
             // Clone the node to allow rapid consecutive plays
             const clone = audio.cloneNode();
