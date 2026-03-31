@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🚗 Trò Chơi Ghép Hình 🚀</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&display=swap');
+
+        :root {
+            --sky: #87CEEB;
+            --cloud: #fff;
+            --grass: #5DBB63;
+            --sun: #FFD700;
+            --card-bg: #FFF9E6;
+            --border: #FF8C42;
+            --empty: #FFDDB3;
+            --correct: #6BCB77;
+            --wrong: #FF6B6B;
+            --shadow: rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            touch-action: manipulation;
+        }
+
+        body {
+            font-family: 'Baloo 2', cursive;
+            background: var(--sky);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            user-select: none;
+        }
+
+        /* === CARTOON BACKGROUND === */
+        .bg-scene {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Sun */
+        .sun {
+            position: absolute;
+            top: -30px;
+            right: 60px;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #FFE066, #FFB800);
+            border-radius: 50%;
+            box-shadow: 0 0 40px #FFD70088;
+            animation: sunPulse 3s ease-in-out infinite;
+        }
+
+        .sun::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle, transparent 55px, transparent 56px);
+            border-radius: 50%;
+        }
+
+        .sun-rays {
+            position: absolute;
+            inset: -25px;
+            border-radius: 50%;
+        }
+
+        .ray {
+            position: absolute;
+            width: 8px;
+            height: 30px;
+            background: linear-gradient(#FFD700, transparent);
+            border-radius: 4px;
+            left: 50%;
+            top: 50%;
+            transform-origin: bottom center;
+        }
+
+        @keyframes sunPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Clouds */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            animation: cloudFloat linear infinite;
+            opacity: 0.92;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .cloud::before {
+            width: 60%;
+            height: 180%;
+            top: -60%;
+            left: 15%;
+        }
+
+        .cloud::after {
+            width: 40%;
+            height: 140%;
+            top: -40%;
+            right: 15%;
+        }
+
+        .c1 {
+            width: 140px;
+            height: 45px;
+            top: 8%;
+            left: -160px;
+            animation-duration: 22s;
+            animation-delay: 0s;
+        }
+
+        .c2 {
+            width: 100px;
+            height: 35px;
+            top: 16%;
+            left: -120px;
+            animation-duration: 30s;
+            animation-delay: -8s;
+        }
+
+        .c3 {
+            width: 170px;
+            height: 55px;
+            top: 5%;
+            left: -200px;
+            animation-duration: 26s;
+            animation-delay: -14s;
+        }
+
+        @keyframes cloudFloat {
+            from {
+                transform: translateX(-200px);
+            }
+
+            to {
+                transform: translateX(calc(100vw + 220px));
+            }
+        }
+
+        /* Ground */
+        .ground {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(#5DBB63, #3d8c42);
+            z-index: 0;
+        }
+
+        .ground::before {
+            content: '';
+            position: absolute;
+            top: -18px;
+            left: 0;
+            right: 0;
+            height: 22px;
+            background: radial-gradient(ellipse 30px 18px at center, #5DBB63 100%, transparent 100%);
+            background-size: 50px 22px;
+            background-repeat: repeat-x;
+        }
+
+        /* Trees */
+        .tree {
+            position: fixed;
+            bottom: 60px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .tree-trunk {
+            width: 14px;
+            height: 40px;
+            background: #8B5E3C;
+            border-radius: 4px;
+            margin: 0 auto;
+        }
+
+        .tree-top {
+            width: 0;
+            height: 0;
+        }
+
+        .tree-top::before,
+        .tree-top::after,
+        .tree-top span {
+            content: '';
+            display: block;
+            border-left: solid transparent;
+            border-right: solid transparent;
+            border-bottom: solid #2E8B57;
+            margin: -10px auto 0;
+        }
+
+        .tree-layer1 {
+            border-left-width: 25px;
+            border-right-width: 25px;
+            border-bottom-width: 35px;
+        }
+
+        .tree-layer2 {
+            border-left-width: 30px;
+            border-right-width: 30px;
+            border-bottom-width: 38px;
+        }
+
+        .tree-layer3 {
+            border-left-width: 35px;
+            border-right-width: 35px;
+            border-bottom-width: 42px;
+        }
+
+        /* === GAME WRAPPER === */
+        .game-wrapper {
+            position: relative;
+            z-index: 2;
+            max-width: 95%;
+            margin: 0 auto;
+            padding: 20px 16px 100px;
+            min-height: 100vh;
+        }
+
+        /* Title */
+        .title {
+            text-align: center;
+            font-size: clamp(1.6rem, 5vw, 2.4rem);
+            font-weight: 800;
+            color: white;
+            text-shadow: 3px 3px 0 #FF8C42, 5px 5px 0 rgba(0, 0, 0, 0.15);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            animation: titleBounce 2s ease-in-out infinite;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            color: #fff;
+            margin-bottom: 24px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 6px 16px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        @keyframes titleBounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Cards panel */
+        .panel {
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 28px;
+            padding: 20px 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 3px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .panel-label {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #FF8C42;
+            margin-bottom: 12px;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        /* ROW 1 */
+        .row1 {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: clamp(6px, 1.5vw, 14px);
+        }
+
+        .row1 .cell {
+            min-height: clamp(60px, 11vw, 110px);
+        }
+
+        /* ROW 2 */
+        .row2 {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        /* Cell base */
+        .cell {
+            aspect-ratio: 1;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(2rem, 5.5vw, 4.2rem);
+            border: 3px solid rgba(255, 140, 66, 0.3);
+            background: var(--card-bg);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent);
+            border-radius: 13px;
+            pointer-events: none;
+        }
+
+        /* Filled cells */
+        .cell.filled {
+            background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+            border-color: var(--border);
+            box-shadow: 0 4px 12px rgba(255, 140, 66, 0.2);
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Drop target */
+        .cell.drop-target {
+            background: linear-gradient(135deg, #FFF9C4, #FFECB3);
+            border: 3px dashed #FFB300;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 179, 0, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(255, 179, 0, 0);
+            }
+        }
+
+        .cell.drop-target .placeholder {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            opacity: 0.5;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* Drag item (row 2) */
+        .drag-item {
+            width: clamp(90px, 18vw, 160px);
+            aspect-ratio: 1;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+            border: 3px solid #42A5F5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(2.8rem, 8vw, 4rem);
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 6px 20px rgba(66, 165, 245, 0.3);
+            position: relative;
+            z-index: 10;
+            touch-action: none;
+        }
+
+        .drag-item:active {
+            cursor: grabbing;
+            transform: scale(1.1) rotate(3deg);
+        }
+
+        .drag-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+
+        .drag-item.used {
+            opacity: 0.3;
+            pointer-events: none;
+            filter: grayscale(0.7);
+        }
+
+        /* Success / Error cell */
+        .cell.correct {
+            background: linear-gradient(135deg, #C8E6C9, #A5D6A7) !important;
+            border-color: #66BB6A !important;
+            animation: correctPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .cell.wrong-flash {
+            animation: wrongShake 0.5s ease;
+            background: linear-gradient(135deg, #FFCDD2, #EF9A9A) !important;
+            border-color: #EF5350 !important;
+        }
+
+        @keyframes correctPop {
+            0% {
+                transform: scale(0.5) rotate(-10deg);
+            }
+
+            60% {
+                transform: scale(1.2) rotate(5deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes wrongShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px) rotate(-3deg);
+            }
+
+            40% {
+                transform: translateX(8px) rotate(3deg);
+            }
+
+            60% {
+                transform: translateX(-6px) rotate(-2deg);
+            }
+
+            80% {
+                transform: translateX(6px) rotate(2deg);
+            }
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.6);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Drag ghost */
+        #drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-size: 4.5rem;
+            transform: translate(-50%, -50%) scale(1.2) rotate(8deg);
+            display: none;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+            transition: transform 0.05s;
+        }
+
+        /* Toast message */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            background: white;
+            border-radius: 24px;
+            padding: 24px 40px;
+            text-align: center;
+            z-index: 10000;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            min-width: 250px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .toast.success {
+            border: 4px solid #66BB6A;
+        }
+
+        .toast.error {
+            border: 4px solid #EF5350;
+        }
+
+        .toast-emoji {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .toast-text {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .toast.success .toast-text {
+            color: #388E3C;
+        }
+
+        .toast.error .toast-text {
+            color: #C62828;
+        }
+
+        /* Progress */
+        .progress-bar-wrap {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            height: 12px;
+            margin: 14px 0 6px;
+            overflow: hidden;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FF8C42);
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .progress-label {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 14px;
+        }
+
+        /* Stars celebration */
+        .star-burst {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            font-size: 2.5rem;
+            animation: starFly 1.5s ease-out forwards;
+        }
+
+        @keyframes starFly {
+            0% {
+                transform: translate(0, 0) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(1.5) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Overlay when done */
+        .win-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 9990;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .win-overlay.show {
+            display: flex;
+        }
+
+        .win-card {
+            background: white;
+            border-radius: 32px;
+            padding: 40px 50px;
+            text-align: center;
+            border: 4px solid #FFD700;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: winPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes winPop {
+            0% {
+                transform: scale(0.3) rotate(-10deg);
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .win-emoji {
+            font-size: 5rem;
+            margin-bottom: 10px;
+        }
+
+        .win-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #FF8C42;
+            margin-bottom: 6px;
+        }
+
+        .win-sub {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .btn-restart {
+            background: linear-gradient(135deg, #FF8C42, #FF6B1A);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 36px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Baloo 2', cursive;
+            box-shadow: 0 6px 20px rgba(255, 140, 66, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-restart:hover {
+            transform: scale(1.05);
+        }
+
+        /* Hover on drop target when dragging over */
+        .cell.drop-target.drag-over {
+            background: linear-gradient(135deg, #DCEDC8, #C5E1A5) !important;
+            border-color: #7CB342 !important;
+            transform: scale(1.08);
+        }
+
+        @media (max-width: 600px) {
+            .game-wrapper {
+                padding: 14px 10px 90px;
+            }
+
+            .row1 {
+                gap: 5px;
+            }
+
+            .row2 {
+                gap: 20px;
+            }
+
+            .panel {
+                padding: 14px 10px;
+            }
+        }
+
+        .reset-btn {
+            margin-top: 10px;
+            background: linear-gradient(135deg, #FF6B9D, #FF8C42);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 28px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Baloo 2', cursive;
+            box-shadow: 0 4px 14px #FF6B9D44;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .reset-btn.show {
+            display: block;
+        }
+
+        .reset-btn:hover {
+            transform: translateY(-2px) scale(1.04);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background scene -->
+    <div class="bg-scene">
+        <div class="sun">
+            <div class="sun-rays">
+                <div class="ray" style="transform: rotate(0deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(45deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(90deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(135deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(180deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(225deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(270deg) translateY(-70px)"></div>
+                <div class="ray" style="transform: rotate(315deg) translateY(-70px)"></div>
+            </div>
+        </div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+        <div class="cloud c3"></div>
+    </div>
+    <div class="ground"></div>
+
+    <!-- Trees -->
+    <div class="tree" style="left:5%">
+        <div class="tree-top">
+            <div class="tree-layer1"
+                style="border-left-width:25px;border-right-width:25px;border-bottom-width:35px;border-left-color:transparent;border-right-color:transparent;border-bottom-color:#2E8B57">
+            </div>
+            <div class="tree-layer2"
+                style="border-left-width:30px;border-right-width:30px;border-bottom-width:38px;margin-top:-16px;border-left-color:transparent;border-right-color:transparent;border-bottom-color:#3CB371">
+            </div>
+            <div class="tree-layer3"
+                style="border-left-width:35px;border-right-width:35px;border-bottom-width:42px;margin-top:-16px;border-left-color:transparent;border-right-color:transparent;border-bottom-color:#2E8B57">
+            </div>
+        </div>
+        <div class="tree-trunk"></div>
+    </div>
+    <div class="tree" style="right:5%">
+        <div class="tree-top">
+            <div
+                style="border-left:22px solid transparent;border-right:22px solid transparent;border-bottom:32px solid #3CB371;margin:0 auto">
+            </div>
+            <div
+                style="border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:36px solid #2E8B57;margin:-14px auto 0">
+            </div>
+            <div
+                style="border-left:33px solid transparent;border-right:33px solid transparent;border-bottom:40px solid #3CB371;margin:-14px auto 0">
+            </div>
+        </div>
+        <div class="tree-trunk"></div>
+    </div>
+
+    <!-- Drag ghost -->
+    <div id="drag-ghost"></div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <div class="toast-emoji" id="toast-emoji"></div>
+        <div class="toast-text" id="toast-text"></div>
+    </div>
+
+    <!-- Win Overlay -->
+    <div class="win-overlay" id="win-overlay">
+        <div class="win-card">
+            <div class="win-emoji">🏆</div>
+            <div class="win-title">Giỏi lắm! 🎉</div>
+            <div class="win-sub">Em đã ghép đúng tất cả hình rồi!</div>
+            <button class="btn-restart" onclick="restartGame()">🔄 Chơi lại</button>
+        </div>
+    </div>
+
+    <!-- Game -->
+    <div class="game-wrapper">
+        <div class="title">🎮 Ghép Hình Vào Chỗ Trống</div>
+
+
+        <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="progress-label" id="progress-label">Ghép đúng: 0 / 2</div>
+
+        <!-- Row 1 -->
+        <div class="panel">
+            <div class="panel-label">🎯 Tìm ô trống và điền vào!</div>
+            <div class="row1" id="row1"></div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="panel">
+            <div class="panel-label">✋ Kéo hình vào ô trống phù hợp</div>
+            <div class="row2" id="row2"></div>
+        </div>
+
+        <div style="text-align: center;">
+            <a class="reset-btn" href="index8.html">Nối Hình</a>
+            <a class="reset-btn" href="index9.html">Xếp Xen Kẽ</a>
+            <button class="reset-btn" id="resetBtn" onclick="resetGame()">🔄 Chơi lại</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME DATA ====================
+        // Row 1: 9 cells. Positions 6 & 8 (1-indexed) are empty
+        // Pattern: car, plane, motorbike, car, plane, [EMPTY=motorbike], car, [EMPTY=plane], motorbike
+        const ROW1_DATA = [
+            { emoji: '🚗', label: 'ô tô' },
+            { emoji: '✈️', label: 'máy bay' },
+            { emoji: '🛵', label: 'xe máy' },
+            { emoji: '🚗', label: 'ô tô' },
+            { emoji: '✈️', label: 'máy bay' },
+            { emoji: null, label: 'xe máy', answer: '🛵', answerId: 'drag-2' }, // pos 6
+            { emoji: '🚗', label: 'ô tô' },
+            { emoji: null, label: 'máy bay', answer: '✈️', answerId: 'drag-1' }, // pos 8
+            { emoji: '🛵', label: 'xe máy' },
+        ];
+
+        // Row 2: drag items
+        const ROW2_DATA = [
+            { id: 'drag-1', emoji: '✈️', label: 'Máy bay' },
+            { id: 'drag-2', emoji: '🛵', label: 'Xe máy' },
+        ];
+
+        let correctCount = 0;
+        let totalDrops = 2;
+        let currentDragId = null;
+        let ghostEl, toastTimeout;
+
+        // ==================== AUDIO ====================
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new AudioCtx();
+            return audioCtx;
+        }
+
+        function playSuccess() {
+            try {
+                const ctx = getAudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+                    gain.gain.setValueAtTime(0.35, ctx.currentTime + i * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.25);
+                    osc.start(ctx.currentTime + i * 0.12);
+                    osc.stop(ctx.currentTime + i * 0.12 + 0.3);
+                });
+            } catch (e) { }
+        }
+
+        function playError() {
+            try {
+                const ctx = getAudioCtx();
+                [220, 185].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.18);
+                    gain.gain.setValueAtTime(0.25, ctx.currentTime + i * 0.18);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.25);
+                    osc.start(ctx.currentTime + i * 0.18);
+                    osc.stop(ctx.currentTime + i * 0.18 + 0.3);
+                });
+            } catch (e) { }
+        }
+
+        function playWin() {
+            try {
+                const ctx = getAudioCtx();
+                const melody = [523, 659, 784, 1047, 784, 1047, 1319];
+                melody.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.type = 'sine';
+                    const t = ctx.currentTime + i * 0.15;
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.3, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+                    osc.start(t); osc.stop(t + 0.25);
+                });
+            } catch (e) { }
+        }
+
+        // ==================== BUILD UI ====================
+        function buildRow1() {
+            const container = document.getElementById('row1');
+            container.innerHTML = '';
+            ROW1_DATA.forEach((item, idx) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell' + (item.emoji ? ' filled' : ' drop-target');
+                cell.dataset.index = idx;
+                if (item.emoji) {
+                    cell.textContent = item.emoji;
+                    cell.title = item.label;
+                } else {
+                    const ph = document.createElement('span');
+                    ph.className = 'placeholder';
+                    ph.textContent = '❓';
+                    cell.appendChild(ph);
+                    cell.dataset.answer = item.answer;
+                    cell.dataset.answerId = item.answerId;
+                    // Drop events
+                    cell.addEventListener('dragover', onDragOver);
+                    cell.addEventListener('dragleave', onDragLeave);
+                    cell.addEventListener('drop', onDrop);
+                }
+                container.appendChild(cell);
+            });
+        }
+
+        function buildRow2() {
+            const container = document.getElementById('row2');
+            container.innerHTML = '';
+            ROW2_DATA.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'drag-item';
+                el.id = item.id;
+                el.draggable = true;
+                el.textContent = item.emoji;
+                el.dataset.emoji = item.emoji;
+                el.title = item.label;
+
+                // Mouse drag
+                el.addEventListener('dragstart', onDragStart);
+                el.addEventListener('dragend', onDragEnd);
+
+                // Touch drag
+                el.addEventListener('touchstart', onTouchStart, { passive: false });
+                el.addEventListener('touchmove', onTouchMove, { passive: false });
+                el.addEventListener('touchend', onTouchEnd);
+
+                container.appendChild(el);
+            });
+        }
+
+        // ==================== DRAG (MOUSE) ====================
+        function onDragStart(e) {
+            currentDragId = e.currentTarget.id;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', currentDragId);
+            // Custom ghost
+            ghost().textContent = e.currentTarget.dataset.emoji;
+            ghost().style.display = 'block';
+        }
+
+        function onDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            ghost().style.display = 'none';
+            currentDragId = null;
+            document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drag-over'));
+        }
+
+        function onDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function onDragLeave(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function onDrop(e) {
+            e.preventDefault();
+            const targetCell = e.currentTarget;
+            targetCell.classList.remove('drag-over');
+            const dragId = e.dataTransfer.getData('text/plain') || currentDragId;
+            handleDrop(targetCell, dragId);
+        }
+
+        // Update ghost position on mousemove
+        document.addEventListener('mousemove', e => {
+            if (ghost().style.display === 'block') {
+                ghost().style.left = e.clientX + 'px';
+                ghost().style.top = e.clientY + 'px';
+            }
+        });
+
+        // ==================== DRAG (TOUCH) ====================
+        let touchDragId = null;
+        let touchEl = null;
+
+        function onTouchStart(e) {
+            touchEl = e.currentTarget;
+            touchDragId = touchEl.id;
+            touchEl.classList.add('dragging');
+            ghost().textContent = touchEl.dataset.emoji;
+            ghost().style.display = 'block';
+            const t = e.touches[0];
+            ghost().style.left = t.clientX + 'px';
+            ghost().style.top = t.clientY + 'px';
+        }
+
+        function onTouchMove(e) {
+            e.preventDefault();
+            const t = e.touches[0];
+            ghost().style.left = t.clientX + 'px';
+            ghost().style.top = t.clientY + 'px';
+            // Highlight target
+            document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drag-over'));
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            if (el && el.classList.contains('drop-target')) {
+                el.classList.add('drag-over');
+            }
+        }
+
+        function onTouchEnd(e) {
+            ghost().style.display = 'none';
+            if (touchEl) touchEl.classList.remove('dragging');
+            document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drag-over'));
+
+            const t = e.changedTouches[0];
+            const el = document.elementFromPoint(t.clientX, t.clientY);
+            if (el && el.classList.contains('drop-target')) {
+                handleDrop(el, touchDragId);
+            }
+            touchDragId = null; touchEl = null;
+        }
+
+        // ==================== DROP LOGIC ====================
+        function handleDrop(targetCell, dragId) {
+            if (!dragId) return;
+            const dragEl = document.getElementById(dragId);
+            if (!dragEl || dragEl.classList.contains('used')) return;
+
+            const correctId = targetCell.dataset.answerId;
+            if (dragId === correctId) {
+                // Correct!
+                playSuccess();
+                targetCell.innerHTML = dragEl.dataset.emoji;
+                targetCell.classList.remove('drop-target');
+                targetCell.classList.add('filled', 'correct');
+                dragEl.classList.add('used');
+                correctCount++;
+                updateProgress();
+                showToast('success', '⭐', 'Đúng rồi! Giỏi lắm!');
+                spawnStars(targetCell);
+                if (correctCount >= totalDrops) {
+                    setTimeout(() => {
+                        document.getElementById('toast').classList.remove('show');
+                        clearTimeout(toastTimeout);
+                        playWin();
+                        document.getElementById('win-overlay').classList.add('show');
+                    }, 800);
+                }
+            } else {
+                // Wrong
+                playError();
+                targetCell.classList.add('wrong-flash');
+                setTimeout(() => targetCell.classList.remove('wrong-flash'), 600);
+                showToast('error', '😅', 'Chưa đúng! Thử lại nào!');
+            }
+        }
+
+        // ==================== PROGRESS ====================
+        function updateProgress() {
+            const pct = (correctCount / totalDrops) * 100;
+            document.getElementById('progress-bar').style.width = pct + '%';
+            document.getElementById('progress-label').textContent = `Ghép đúng: ${correctCount} / ${totalDrops}`;
+        }
+
+        // ==================== TOAST ====================
+        function showToast(type, emoji, text) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-emoji').textContent = emoji;
+            document.getElementById('toast-text').textContent = text;
+            toast.className = 'toast ' + type + ' show';
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 1800);
+        }
+
+        // ==================== STARS ====================
+        function spawnStars(anchorEl) {
+            const rect = anchorEl.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            ['⭐', '🌟', '✨', '💫', '🎉'].forEach((s, i) => {
+                const el = document.createElement('div');
+                el.className = 'star-burst';
+                el.textContent = s;
+                const angle = (i / 5) * 2 * Math.PI;
+                const dist = 80 + Math.random() * 60;
+                el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                el.style.left = cx + 'px';
+                el.style.top = cy + 'px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1600);
+            });
+        }
+
+        // ==================== GHOST ====================
+        function ghost() {
+            if (!ghostEl) ghostEl = document.getElementById('drag-ghost');
+            return ghostEl;
+        }
+
+        // ==================== RESTART ====================
+        function restartGame() {
+            correctCount = 0;
+            currentDragId = null;
+            document.getElementById('win-overlay').classList.remove('show');
+            updateProgress();
+            buildRow1();
+            buildRow2();
+        }
+
+        // ==================== INIT ====================
+        buildRow1();
+        buildRow2();
+        updateProgress();
+    </script>
+</body>
+
+</html>
