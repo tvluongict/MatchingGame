@@ -621,8 +621,6 @@
 
             <div class="divider"></div>
 
-            <div class="answer-label" style="text-align: center;"><span>📦</span> Xếp bánh xuống đây (xen kẽ ông mặt
-                trời 🍫 & mây 🍦)</div>
             <div class="row" id="row3"></div>
         </div>
 
@@ -894,12 +892,21 @@
             }
 
             // Check alternating pattern
-            const expectedType = dropIdx % 2 === 0 ? 'choco' : 'cream';
-            if (d.type !== expectedType) {
-                showToast('error', '🙈', 'Ối sai rồi!', `Ô này cần bánh ${expectedType === 'choco' ? 'sô-cô-la 🍫' : 'kem 🍦'} nhé!`);
-                playSfx('error');
-                flashCell(dzEl, 'error-flash');
-                return;
+            debugger;
+            if (dropIdx > 0) {
+                const before = dropZones[dropIdx - 1];
+                if (before === 'choco') {
+                    expectedType = 'cream';
+                } else {
+                    expectedType = 'choco';
+                }
+
+                if (d.type !== expectedType) {
+                    showToast('error', '🙈', 'Ối sai rồi!', `Ô này cần bánh ${expectedType === 'choco' ? 'sô-cô-la 🍫' : 'kem 🍦'} nhé!`);
+                    playSfx('error');
+                    flashCell(dzEl, 'error-flash');
+                    return;
+                }
             }
 
             // Place it
