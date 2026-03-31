@@ -28,6 +28,10 @@
             touch-action: manipulation;
         }
 
+        .drag-item {
+            touch-action: none;
+        }
+
         body {
             font-family: 'Baloo 2', cursive;
             background: var(--sky);
@@ -240,7 +244,7 @@
         .game-wrapper {
             position: relative;
             z-index: 2;
-            max-width: 95%;
+            max-width: 900px;
             margin: 0 auto;
             padding: 20px 16px 100px;
             min-height: 100vh;
@@ -391,7 +395,7 @@
 
         /* Drag item (row 2) */
         .drag-item {
-            width: clamp(90px, 18vw, 160px);
+            width: clamp(90px, 18vw, 130px);
             aspect-ratio: 1;
             border-radius: 18px;
             background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
@@ -693,29 +697,6 @@
                 padding: 14px 10px;
             }
         }
-
-        .reset-btn {
-            margin-top: 10px;
-            background: linear-gradient(135deg, #FF6B9D, #FF8C42);
-            color: white;
-            border: none;
-            border-radius: 999px;
-            padding: 10px 28px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: 'Baloo 2', cursive;
-            box-shadow: 0 4px 14px #FF6B9D44;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-
-        .reset-btn.show {
-            display: block;
-        }
-
-        .reset-btn:hover {
-            transform: translateY(-2px) scale(1.04);
-        }
     </style>
 </head>
 
@@ -811,12 +792,6 @@
             <div class="panel-label">✋ Kéo hình vào ô trống phù hợp</div>
             <div class="row2" id="row2"></div>
         </div>
-
-        <div style="text-align: center;">
-            <a class="reset-btn" href="index8.html">Nối Hình</a>
-            <a class="reset-btn" href="index9.html">Xếp Xen Kẽ</a>
-            <button class="reset-btn" id="resetBtn" onclick="resetGame()">🔄 Chơi lại</button>
-        </div>
     </div>
 
     <script>
@@ -824,14 +799,14 @@
         // Row 1: 9 cells. Positions 6 & 8 (1-indexed) are empty
         // Pattern: car, plane, motorbike, car, plane, [EMPTY=motorbike], car, [EMPTY=plane], motorbike
         const ROW1_DATA = [
-            { emoji: '🚗', label: 'ô tô' },
+            { emoji: '🛵', label: 'xe máy' },
             { emoji: '✈️', label: 'máy bay' },
             { emoji: '🛵', label: 'xe máy' },
-            { emoji: '🚗', label: 'ô tô' },
             { emoji: '✈️', label: 'máy bay' },
-            { emoji: null, label: 'xe máy', answer: '🛵', answerId: 'drag-2' }, // pos 6
-            { emoji: '🚗', label: 'ô tô' },
-            { emoji: null, label: 'máy bay', answer: '✈️', answerId: 'drag-1' }, // pos 8
+            { emoji: null, label: 'xe máy', answer: '🛵', answerId: 'drag-2' }, // pos 6            
+            { emoji: '✈️', label: 'máy bay' },
+            { emoji: '🛵', label: 'xe máy' },
+            { emoji: null, label: 'máy bay', answer: '✈️', answerId: 'drag-1' }, // pos 8            
             { emoji: '🛵', label: 'xe máy' },
         ];
 
@@ -954,7 +929,8 @@
                 // Touch drag
                 el.addEventListener('touchstart', onTouchStart, { passive: false });
                 el.addEventListener('touchmove', onTouchMove, { passive: false });
-                el.addEventListener('touchend', onTouchEnd);
+                el.addEventListener('touchend', onTouchEnd, { passive: false });
+                el.addEventListener('touchcancel', onTouchEnd, { passive: false });
 
                 container.appendChild(el);
             });
@@ -1008,41 +984,54 @@
         let touchDragId = null;
         let touchEl = null;
 
+        function getDropCellAt(x, y) {
+            // Temporarily hide ghost so it doesn't block elementFromPoint
+            const g = ghost();
+            const prev = g.style.display;
+            g.style.display = 'none';
+            const el = document.elementFromPoint(x, y);
+            g.style.display = prev;
+            if (!el) return null;
+            // el itself or closest ancestor that is a drop-target
+            return el.closest('.drop-target');
+        }
+
         function onTouchStart(e) {
+            e.preventDefault();
             touchEl = e.currentTarget;
             touchDragId = touchEl.id;
             touchEl.classList.add('dragging');
-            ghost().textContent = touchEl.dataset.emoji;
-            ghost().style.display = 'block';
+            const g = ghost();
+            g.textContent = touchEl.dataset.emoji;
+            g.style.display = 'block';
             const t = e.touches[0];
-            ghost().style.left = t.clientX + 'px';
-            ghost().style.top = t.clientY + 'px';
+            g.style.left = t.clientX + 'px';
+            g.style.top = t.clientY + 'px';
         }
 
         function onTouchMove(e) {
             e.preventDefault();
             const t = e.touches[0];
-            ghost().style.left = t.clientX + 'px';
-            ghost().style.top = t.clientY + 'px';
+            const g = ghost();
+            g.style.left = t.clientX + 'px';
+            g.style.top = t.clientY + 'px';
             // Highlight target
             document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drag-over'));
-            const el = document.elementFromPoint(t.clientX, t.clientY);
-            if (el && el.classList.contains('drop-target')) {
-                el.classList.add('drag-over');
-            }
+            const cell = getDropCellAt(t.clientX, t.clientY);
+            if (cell) cell.classList.add('drag-over');
         }
 
         function onTouchEnd(e) {
+            e.preventDefault();
             ghost().style.display = 'none';
             if (touchEl) touchEl.classList.remove('dragging');
             document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drag-over'));
 
             const t = e.changedTouches[0];
-            const el = document.elementFromPoint(t.clientX, t.clientY);
-            if (el && el.classList.contains('drop-target')) {
-                handleDrop(el, touchDragId);
-            }
-            touchDragId = null; touchEl = null;
+            const cell = getDropCellAt(t.clientX, t.clientY);
+            if (cell) handleDrop(cell, touchDragId);
+            touchDragId = null;
+            touchEl = null;
         }
 
         // ==================== DROP LOGIC ====================
