@@ -517,7 +517,23 @@
             </div>
         </div>
 
-        <div class="fb" id="fb"></div>
+        <div class="fb" id="fb1" style="display: none;">
+            <div class="result-message">🎉 Đúng rồi! Đó là <strong>thuyền buồm</strong>! Giỏi lắm!<span
+                    class="stars">⭐⭐⭐</span>
+            </div>
+            <div>
+                <button id="btn-back" class="btn-retry btn-next" onclick="back()" style="margin-right: 15px">◀️</button>
+                <button class="btn-retry" onclick="retry()">🔄</button>
+                <button id="btn-next" class="btn-retry btn-next" onclick="next()">▶️</button>
+            </div>
+        </div>
+
+        <div class="fb" id="fb2" style="display: none;">
+            <div class="result-message">❌ Sai mất rồi, hãy thử lại nhé!</div>
+            <div>
+                <button class="btn-retry" onclick="retry()">🔄</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -724,9 +740,6 @@
         }
         requestAnimationFrame(animate);
 
-
-        console.log('========================= 1')
-
         var done = false;
 
         function beep(ok) {
@@ -757,29 +770,53 @@
             } catch (e) { }
         }
 
+        window.showSuccess = function () {
+            if (window.currentTest == 14) {
+                $('#btn-next').hide();
+            } else {
+                $('#btn-next').show();
+            }
+
+            if (window.currentTest == 10) {
+                $('#btn-back').hide();
+            } else {
+                $('#btn-back').show();
+            }
+
+            var fb = document.getElementById('fb1');
+            document.getElementById('c-sail').classList.add('correct');
+            beep(true);
+            fb.className = 'fb ok';
+
+            $('#fb2').hide();
+            $('#fb1').show();
+        };
+
+        window.showError = function (id) {
+            var fb = document.getElementById('fb2');
+
+            document.getElementById('c-' + id).classList.add('wrong');
+            document.getElementById('c-sail').classList.add('correct');
+            beep(false);
+            fb.className = 'fb no';
+
+            $('#fb1').hide();
+            $('#fb2').show();
+
+            setTimeout(() => {
+                window.retry();
+            }, 2000);
+        };
+
         window.pick = function (id) {
             if (done) return; done = true;
 
             document.querySelectorAll('.card').forEach(function (c) { c.classList.add('off'); });
 
-            var fb = document.getElementById('fb');
-
             if (id === window.correctAnswer) {
-                document.getElementById('c-sail').classList.add('correct');
-                beep(true);
-                fb.className = 'fb ok';
-                fb.innerHTML = '<div class="result-message">🎉 Đúng rồi! Đó là <strong>thuyền buồm</strong>! Giỏi lắm!<span class="stars">⭐⭐⭐</span></div><br><button class="btn-retry" onclick="retry()">🔄</button>&nbsp;<button class="btn-retry btn-next" onclick="next()">▶️</button>';
+                window.showSuccess();
             } else {
-                document.getElementById('c-' + id).classList.add('wrong');
-                document.getElementById('c-sail').classList.add('correct');
-                beep(false);
-                fb.className = 'fb no';
-                var name = id === 'speed' ? 'Cano' : 'Du thuyền';
-                fb.innerHTML = '<div class="result-message">❌ Sai mất rồi, hãy thử lại nhé!</div><br><button class="btn-retry" onclick="retry()">🔄</button>';
-
-                setTimeout(() => {
-                    window.retry();
-                }, 2000);
+                window.showError(id);
             }
         };
 
@@ -787,8 +824,12 @@
         window.retry = function () {
             done = false;
             document.querySelectorAll('.card').forEach(function (c) { c.classList.remove('off', 'correct', 'wrong'); });
-            document.getElementById('fb').className = 'fb';
-            document.getElementById('fb').innerHTML = '';
+
+            $('#fb1').hide();
+            $('#fb2').hide();
+
+            document.getElementById('fb1').className = 'fb';
+            document.getElementById('fb2').className = 'fb';
         };
 
         window.changeTest = function changeTest(folder) {
@@ -806,7 +847,6 @@
 
             if (folder == 'index10') {
                 window.correctAnswer = 'sail';
-                $('#div-question').html('');
                 $('#lb-title').html('thuyền buồm');
 
             }
@@ -837,12 +877,17 @@
         };
 
         window.next = function () {
-            debugger;
             if (window.currentTest < 14) {
                 window.currentTest = window.currentTest + 1;
+                window.changeTest('index' + window.currentTest);
             }
+        };
 
-            window.changeTest('index' + window.currentTest);
+        window.back = function () {
+            if (window.currentTest > 10) {
+                window.currentTest = window.currentTest - 1;
+                window.changeTest('index' + window.currentTest);
+            }
         };
 
         window.speakQ = function () {
