@@ -499,20 +499,20 @@
     </div>
 
     <div class="content">
-        <div class="question">
-            ⛵ Các hình dưới đây<br /> hình nào là <span>thuyền buồm</span>?
+        <div id="div-question" class="question">
+            ⛵ Các hình dưới đây<br /> hình nào là <span id="lb-title">thuyền buồm</span>?
         </div>
         <div class="boats" id="boats">
             <div class="card" id="c-sail" onclick="pick('sail')">
-                <img src="/images/index10/1.jpg" alt="Thuyền buồm"
+                <img id="img-1" src="/images/index10/1.jpg" alt="Thuyền buồm"
                     onerror="this.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/26f5.svg'">
             </div>
             <div class="card" id="c-speed" onclick="pick('speed')">
-                <img src="/images/index10/3.jpg" alt="Cano"
+                <img id="img-2" src="/images/index10/3.jpg" alt="Cano"
                     onerror="this.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f6a4.svg'">
             </div>
             <div class="card" id="c-yacht" onclick="pick('yacht')">
-                <img src="/images/index10/2.jpg" alt="Du thuyền"
+                <img id="img-3" src="/images/index10/2.jpg" alt="Du thuyền"
                     onerror="this.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f6f3.svg'">
             </div>
         </div>
@@ -529,8 +529,12 @@
     <source src="/images/index10/audio.mp3" type="audio/mpeg" />
 </audio>
 
+<script src="/jquery/jquery-4.0.0.min.js"></script>
+
 <script>
     (function () {
+        window.currentTest = 10;
+        window.correctAnswer = 'sail';
 
         /* SUN RAYS */
         var raysEl = document.getElementById('rays');
@@ -760,7 +764,7 @@
 
             var fb = document.getElementById('fb');
 
-            if (id === 'sail') {
+            if (id === window.correctAnswer) {
                 document.getElementById('c-sail').classList.add('correct');
                 beep(true);
                 fb.className = 'fb ok';
@@ -780,15 +784,65 @@
         };
 
 
-        window.next = function () {
-            window.location.href = "index11.html";
-        };
-
         window.retry = function () {
             done = false;
             document.querySelectorAll('.card').forEach(function (c) { c.classList.remove('off', 'correct', 'wrong'); });
             document.getElementById('fb').className = 'fb';
             document.getElementById('fb').innerHTML = '';
+        };
+
+        window.changeTest = function changeTest(folder) {
+            window.retry();
+
+            $('#img-1').attr('src', '/images/' + folder + '/1.jpg');
+            $('#img-2').attr('src', '/images/' + folder + '/2.jpg');
+            $('#img-3').attr('src', '/images/' + folder + '/3.jpg');
+
+            const audio = $('#myAudio');
+
+            audio.find('source').attr('src', '/images/' + folder + '/audio.mp3');
+            audio[0].load();
+            audio[0].play();
+
+            if (folder == 'index10') {
+                window.correctAnswer = 'sail';
+                $('#div-question').html('');
+                $('#lb-title').html('thuyền buồm');
+
+            }
+
+            if (folder == 'index11') {
+                window.correctAnswer = 'speed';
+                $('#lb-title').html('thân thuyền');
+
+            }
+
+            if (folder == 'index12') {
+                window.correctAnswer = 'speed';
+                $('#lb-title').html('cột buồm');
+
+            }
+
+            if (folder == 'index13') {
+                window.correctAnswer = 'yacht';
+                $('#lb-title').html('cánh buồm');
+
+            }
+
+            if (folder == 'index14') {
+                window.correctAnswer = 'yacht';
+                $('#div-question').html('⛵ Thuyền buồm cần gì để <br /><span>di chuyền nhanh hơn</span>?');
+
+            }
+        };
+
+        window.next = function () {
+            debugger;
+            if (window.currentTest < 14) {
+                window.currentTest = window.currentTest + 1;
+            }
+
+            window.changeTest('index' + window.currentTest);
         };
 
         window.speakQ = function () {
@@ -817,15 +871,14 @@
         }, 1000);
     });
 
-
     document.getElementById('btnOpen').addEventListener('click', () => {
         pageA.style.display = 'none';
         pageB.classList.add('active');
 
-        const audio = document.getElementById('myAudio');
+        const audio = document.getElementById("myAudio");
 
         audio.play().catch(() => {
             statusTxt.textContent = 'Tap ▶ to start';
         });
-    });
+    });    
 </script>
