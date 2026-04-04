@@ -280,7 +280,7 @@
     }
 
     .card.correct {
-        border-color: #2ecc40;
+        border-color: yellow;
         background: #eafbea;
         box-shadow: 0 0 0 5px rgba(46, 204, 64, 0.28);
         animation: boing .55s ease;
@@ -770,7 +770,7 @@
             } catch (e) { }
         }
 
-        window.showSuccess = function () {
+        window.showSuccess = function (correct) {
             if (window.currentTest == 14) {
                 $('#btn-next').hide();
             } else {
@@ -784,7 +784,7 @@
             }
 
             var fb = document.getElementById('fb1');
-            document.getElementById('c-sail').classList.add('correct');
+            document.getElementById('c-' + correct).classList.add('correct');
             beep(true);
             fb.className = 'fb ok';
 
@@ -792,11 +792,11 @@
             $('#fb1').show();
         };
 
-        window.showError = function (id) {
+        window.showError = function (id, correct) {
             var fb = document.getElementById('fb2');
 
             document.getElementById('c-' + id).classList.add('wrong');
-            document.getElementById('c-sail').classList.add('correct');
+            document.getElementById('c-' + correct).classList.add('correct');
             beep(false);
             fb.className = 'fb no';
 
@@ -814,9 +814,9 @@
             document.querySelectorAll('.card').forEach(function (c) { c.classList.add('off'); });
 
             if (id === window.correctAnswer) {
-                window.showSuccess();
+                window.showSuccess(window.correctAnswer);
             } else {
-                window.showError(id);
+                window.showError(id, window.correctAnswer);
             }
         };
 
