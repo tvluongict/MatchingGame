@@ -1,53 +1,380 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Page A</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Player</title>
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0c0f14;
+      --accent: #e8c97e;
+      --text: #e2e8f0;
+      --dim: #718096;
+      --surface: #151923;
+    }
 
     body {
       min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Georgia', serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #0c0f14;
-      font-family: 'Georgia', serif;
+    }
+
+    /* PAGE A */
+    #page-a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100vh;
     }
 
     .btn-open {
-      padding: 1rem 3rem;
+      padding: 1.1rem 3.5rem;
       font-size: 1.1rem;
       letter-spacing: 0.15em;
       text-transform: uppercase;
       color: #0c0f14;
-      background: #e8c97e;
+      background: var(--accent);
       border: none;
       border-radius: 4px;
       cursor: pointer;
+      font-family: 'Georgia', serif;
       transition: opacity 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
     }
-    .btn-open:active { transform: scale(0.96); opacity: 0.85; }
+
+    .btn-open:active {
+      transform: scale(0.96);
+      opacity: 0.8;
+    }
+
+    /* PAGE B */
+    #page-b {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 100vh;
+      gap: 2rem;
+      padding: 2rem;
+    }
+
+    #page-b.active {
+      display: flex;
+    }
+
+    .disc {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #1a2236, #232d42, #1a2236, #232d42, #1a2236, #232d42, #1a2236);
+      border: 2px solid rgba(232, 201, 126, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 50px rgba(232, 201, 126, 0.07), 0 16px 48px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+
+    .disc::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 201, 126, 0.12);
+    }
+
+    .disc-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+    }
+
+    .disc.spinning {
+      animation: spin 5s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .track-name {
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      width: min(320px, 85vw);
+    }
+
+    .bar {
+      width: 100%;
+      height: 3px;
+      background: var(--surface);
+      border-radius: 2px;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.25s linear;
+    }
+
+    .times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 1.8rem;
+    }
+
+    .btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--dim);
+      padding: 0.4rem;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s, transform 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      color: var(--accent);
+    }
+
+    .btn:active {
+      transform: scale(0.9);
+    }
+
+    .btn-play {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent) !important;
+      color: var(--accent) !important;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--dim);
+      transition: background 0.3s;
+    }
+
+    .dot.on {
+      background: var(--accent);
+      animation: blink 1.4s ease infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    .back {
+      font-size: 0.78rem;
+      color: var(--dim);
+      background: none;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      font-family: 'Georgia', serif;
+      transition: color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .back:hover {
+      color: var(--accent);
+    }
   </style>
 </head>
+
 <body>
 
-  <button class="btn-open" onclick="openPlayer()">Open</button>
+  <!-- PAGE A -->
+  <div id="page-a">
+    <button class="btn-open" id="btnOpen">Open</button>
+  </div>
+
+  <!-- PAGE B -->
+  <div id="page-b">
+    <div class="disc" id="disc">
+      <div class="disc-dot"></div>
+    </div>
+    <div class="track-name" id="trackName">—</div>
+
+    <div class="progress-wrap">
+      <div class="bar" id="bar">
+        <div class="bar-fill" id="fill"></div>
+      </div>
+      <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="btnRestart" title="Restart">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 .49-3.51" />
+        </svg>
+      </button>
+      <button class="btn btn-play" id="btnPlay">
+        <svg id="iPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5,3 19,12 5,21" />
+        </svg>
+        <svg id="iPause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+          <rect x="6" y="4" width="4" height="16" rx="1" />
+          <rect x="14" y="4" width="4" height="16" rx="1" />
+        </svg>
+      </button>
+      <button class="btn" id="btnMute" title="Mute">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="status">
+      <div class="dot" id="dot"></div><span id="statusTxt">Playing</span>
+    </div>
+    <button class="back" id="btnBack">← Back</button>
+  </div>
+
+  <!-- Change src to your MP3 file -->
+  <audio id="audio" preload="auto">
+    <source src="/images/index10/audio.mp3" type="audio/mpeg">
+  </audio>
 
   <script>
-    function openPlayer() {
-      /*
-        window.open() called DIRECTLY inside a tap/click handler
-        is recognized by Safari as a user gesture — this allows
-        b.html to call audio.play() immediately on load.
+    const audio = document.getElementById('audio');
+    const pageA = document.getElementById('page-a');
+    const pageB = document.getElementById('page-b');
+    const disc = document.getElementById('disc');
+    const fill = document.getElementById('fill');
+    const cur = document.getElementById('cur');
+    const dur = document.getElementById('dur');
+    const dot = document.getElementById('dot');
+    const statusTxt = document.getElementById('statusTxt');
+    const iPlay = document.getElementById('iPlay');
+    const iPause = document.getElementById('iPause');
+    const trackName = document.getElementById('trackName');
 
-        '_self'  = replace current tab (feels like normal navigation)
-        '_blank' = open in a new tab
-      */
-      window.open('b.html#autoplay', '_self');
+    // Show filename as track name
+    const srcAttr = audio.querySelector('source').getAttribute('src');
+    trackName.textContent = srcAttr.split('/').pop().replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ') || 'Track';
+
+    function fmt(s) {
+      if (!s || isNaN(s)) return '0:00';
+      return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     }
+
+    audio.addEventListener('timeupdate', () => {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      fill.style.width = pct + '%';
+      cur.textContent = fmt(audio.currentTime);
+      dur.textContent = fmt(audio.duration);
+    });
+
+    document.getElementById('bar').addEventListener('click', e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      audio.currentTime = ((e.clientX - r.left) / r.width) * (audio.duration || 0);
+    });
+
+    function setPlaying(p) {
+      iPlay.style.display = p ? 'none' : 'block';
+      iPause.style.display = p ? 'block' : 'none';
+      disc.classList.toggle('spinning', p);
+      dot.classList.toggle('on', p);
+      statusTxt.textContent = p ? 'Now Playing' : 'Paused';
+    }
+
+    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('pause', () => setPlaying(false));
+    audio.addEventListener('ended', () => setPlaying(false));
+
+    document.getElementById('btnPlay').addEventListener('click', () => {
+      audio.paused ? audio.play() : audio.pause();
+    });
+    document.getElementById('btnRestart').addEventListener('click', () => {
+      audio.currentTime = 0; audio.play();
+    });
+    document.getElementById('btnMute').addEventListener('click', () => {
+      audio.muted = !audio.muted;
+    });
+
+    // ─────────────────────────────────────────────────
+    //  THE ONLY RELIABLE SAFARI AUTOPLAY TECHNIQUE:
+    //  Call audio.play() synchronously inside the same
+    //  tap/click handler — no navigation, no delay.
+    // ─────────────────────────────────────────────────
+    document.getElementById('btnOpen').addEventListener('click', () => {
+      pageA.style.display = 'none';
+      pageB.classList.add('active');
+      audio.play().catch(() => {
+        statusTxt.textContent = 'Tap ▶ to start';
+      });
+    });
+
+    document.getElementById('btnBack').addEventListener('click', () => {
+      audio.pause();
+      audio.currentTime = 0;
+      pageB.classList.remove('active');
+      pageA.style.display = 'flex';
+    });
   </script>
 
 </body>
+
 </html>
