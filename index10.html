@@ -455,7 +455,19 @@
         height: 22px;
         fill: #fff;
     }
+
+    #page-a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100vh;
+    }
 </style>
+
+<div id="page-a">
+    <button id="btnOpen"><img src="/images/index-10.png" style="width: 100%; height: 100%;"></button>
+</div>
 
 <div class="gw" id="gw">
     <div class="sky"></div>
@@ -792,6 +804,9 @@
 </script>
 
 <script>
+    const pageA = document.getElementById('page-a');
+    const pageB = document.getElementById('gw');
+
     window.addEventListener('load', () => {
         const audio = document.getElementById('myAudio');
 
@@ -800,5 +815,17 @@
                 console.log('Autoplay prevented:', err);
             });
         }, 1000);
+    });
+
+
+    document.getElementById('btnOpen').addEventListener('click', () => {
+        pageA.style.display = 'none';
+        pageB.classList.add('active');
+
+        const audio = document.getElementById('myAudio');
+
+        audio.play().catch(() => {
+            statusTxt.textContent = 'Tap ▶ to start';
+        });
     });
 </script>
