@@ -760,6 +760,10 @@
                 fb.className = 'fb no';
                 var name = id === 'speed' ? 'Cano' : 'Du thuyền';
                 fb.innerHTML = '<div class="result-message">❌ Sai mất rồi, hãy thử lại nhé!</div><br><button class="btn-retry" onclick="retry()">🔄</button>';
+
+                setTimeout(() => {
+                    window.retry();
+                }, 2000);
             }
         };
 
@@ -778,8 +782,6 @@
             document.getElementById('fb').className = 'fb';
             document.getElementById('fb').innerHTML = '';
         };
-
-        console.log('========================= 2')
 
         window.speakQ = function () {
             const audio = document.getElementById("myAudio");
