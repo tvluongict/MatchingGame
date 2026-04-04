@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html>
 
 <head>
     <meta charset="UTF-8">
@@ -15,7 +15,7 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Arial;
             text-align: center;
             padding: 0;
             margin: 0;
@@ -42,28 +42,46 @@
         }
 
         .container {
-            margin: 20px auto;
+            margin: 0 auto;
             width: 95%;
             max-width: 1100px;
+
             display: flex;
             justify-content: center;
             gap: 80px;
             padding: 10px 50px;
-            background: linear-gradient(135deg, #fff6d6, #e0f7ff);
+
+            /* Soft pastel background */
+            background: linear-gradient(135deg,
+                    #fff6d6,
+                    #e0f7ff);
+
+            /* Big rounded corners */
             border-radius: 50px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08),
+
+            /* Soft shadow */
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.08),
                 inset 0 0 30px rgba(255, 255, 255, 0.6);
+
+            /* Cute colorful border */
             border: 8px solid transparent;
             background-clip: padding-box;
             position: relative;
         }
 
+        /* Decorative colorful border ring */
         .container::before {
             content: "";
             position: absolute;
             inset: -8px;
             border-radius: 60px;
-            background: linear-gradient(45deg, #ff9ff3, #feca57, #48dbfb, #1dd1a1, #ff9ff3);
+            background: linear-gradient(45deg,
+                    #ff9ff3,
+                    #feca57,
+                    #48dbfb,
+                    #1dd1a1,
+                    #ff9ff3);
             z-index: -1;
         }
 
@@ -88,6 +106,7 @@
             margin-right: 100px;
         }
 
+        /* Right column color */
         #right .item {
             background: #55efc4;
         }
@@ -96,11 +115,13 @@
             transform: scale(1.1) rotate(-3deg);
         }
 
+        /* Correct match */
         .correct {
             border-color: #2ecc71;
             transform: scale(1.05);
             opacity: 0.8;
         }
+
 
         svg {
             position: absolute;
@@ -117,12 +138,24 @@
             position: relative;
             touch-action: none;
         }
+
+        .button {
+            border: 5px solid orange;
+            margin: 5px;
+            padding: 3px 5px;
+            background-color: orange;
+            border-radius: 10px;
+            font-size: 16px;
+            text-decoration: none;
+        }
     </style>
 </head>
 
 <body>
+
     <div class="header">
         🌈 TRÒ CHƠI TÌM BÓNG ☁
+
         <div style="margin-top: 5px;">
             <a class="button" href="/index4.html">TÌM BÓNG</a>
             <a class="button" href="/index5.html">TRÚC XANH</a>
@@ -140,12 +173,13 @@
     <audio id="correctAudioPlayer" src="/audio/correct.mp3" style="display:none;"></audio>
     <audio id="incorrectAudioPlayer" src="/audio/incorrect.mp3" style="display:none;"></audio>
 
-    <script>
-        const correctAudio = document.getElementById("correctAudioPlayer");
-        const incorrectAudio = document.getElementById("incorrectAudioPlayer");
 
-        // Unlock audio on first user interaction (required for iOS Safari)
+    <script>
+        window.correctAudio = document.getElementById("correctAudioPlayer");
+        window.incorrectAudio = document.getElementById("incorrectAudioPlayer");
+
         let audioUnlocked = false;
+
         function unlockAudio() {
             if (audioUnlocked) return;
             audioUnlocked = true;
@@ -156,6 +190,7 @@
                 }
             });
         }
+
         document.addEventListener("pointerdown", unlockAudio, { once: true });
 
         function playAudio(audio) {
@@ -187,15 +222,23 @@
         let selectedLeft = null;
         let currentLine = null;
         let drawing = false;
+
         let latestX = 0;
         let latestY = 0;
         let animationFrame = null;
 
-        function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
-        function getRandomPastel() { return `hsl(${Math.floor(Math.random() * 360)}, 80%, 75%)`; }
+        function shuffle(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function getRandomPastel() {
+            const hue = Math.floor(Math.random() * 360);
+            return `hsl(${hue}, 80%, 75%)`;
+        }
 
         function createGame() {
             const rightImages = shuffle([...images]);
+
             leftImages.forEach(img => {
                 const el = document.createElement("img");
                 el.src = img.src;
@@ -204,6 +247,7 @@
                 el.addEventListener("pointerdown", startDraw);
                 leftCol.appendChild(el);
             });
+
             rightImages.forEach(img => {
                 const el = document.createElement("img");
                 el.src = img.src;
@@ -216,16 +260,23 @@
         function getCenter(el) {
             const rect = el.getBoundingClientRect();
             const parentRect = game.getBoundingClientRect();
-            return { x: rect.left - parentRect.left + rect.width / 2, y: rect.top - parentRect.top + rect.height / 2 };
+            return {
+                x: rect.left - parentRect.left + rect.width / 2,
+                y: rect.top - parentRect.top + rect.height / 2
+            };
         }
 
         function startDraw(e) {
             if (this.classList.contains("correct")) return;
+
             e.preventDefault();
+
             selectedLeft = this;
             drawing = true;
+
             const pos = getCenter(this);
             const color = getRandomPastel();
+
             currentLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
             currentLine.setAttribute("x1", pos.x);
             currentLine.setAttribute("y1", pos.y);
@@ -234,7 +285,9 @@
             currentLine.setAttribute("stroke", color);
             currentLine.setAttribute("stroke-width", "8");
             currentLine.setAttribute("stroke-linecap", "round");
+
             svg.appendChild(currentLine);
+
             document.addEventListener("pointermove", trackPointer);
             document.addEventListener("pointerup", endDraw);
         }
@@ -242,31 +295,52 @@
         function trackPointer(e) {
             latestX = e.clientX;
             latestY = e.clientY;
-            if (!animationFrame) animationFrame = requestAnimationFrame(updateLine);
+
+            if (!animationFrame) {
+                animationFrame = requestAnimationFrame(updateLine);
+            }
         }
 
         function updateLine() {
-            if (!drawing || !currentLine) { animationFrame = null; return; }
+            if (!drawing || !currentLine) {
+                animationFrame = null;
+                return;
+            }
+
             const parentRect = game.getBoundingClientRect();
+
             currentLine.setAttribute("x2", latestX - parentRect.left);
             currentLine.setAttribute("y2", latestY - parentRect.top);
+
             animationFrame = null;
         }
 
         function endDraw(e) {
+            console.log("endDraw: 1");
+
             drawing = false;
+
             const element = document.elementFromPoint(e.clientX, e.clientY);
-            if (element && element.parentElement === rightCol && selectedLeft && element.dataset.id === selectedLeft.dataset.id) {
+
+            if (
+                element &&
+                element.parentElement === rightCol &&
+                selectedLeft &&
+                element.dataset.id === selectedLeft.dataset.id
+            ) {
                 const pos = getCenter(element);
                 currentLine.setAttribute("x2", pos.x);
                 currentLine.setAttribute("y2", pos.y);
+
                 selectedLeft.classList.add("correct");
                 element.classList.add("correct");
-                playAudio(correctAudio);
+
+                playAudio(window.correctAudio);
             } else {
-                if (currentLine) svg.removeChild(currentLine);
-                playAudio(incorrectAudio);
+                playAudio(window.incorrectAudio);
+                svg.removeChild(currentLine);
             }
+
             resetDraw();
         }
 
@@ -279,5 +353,7 @@
 
         createGame();
     </script>
+
 </body>
+
 </html>

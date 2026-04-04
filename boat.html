@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chào Mừng Đến Vương Quốc Vui Vẻ!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Fredoka+One&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --sky: #87CEEB;
+            --sun: #FFD700;
+            --grass: #5DBB63;
+            --cloud: #fff;
+            --pink: #FF6EB4;
+            --orange: #FF8C42;
+            --purple: #A78BFA;
+            --yellow: #FFF176;
+            --text-dark: #3B2A6E;
+            --btn-green: #2EC866;
+            --btn-green-dark: #1AAB52;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Baloo 2', cursive;
+            background: linear-gradient(180deg, #87CEEB 0%, #b3e5fc 55%, #5DBB63 55%, #3a9e3e 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ── SUN ── */
+        .sun {
+            position: absolute;
+            top: 32px;
+            right: 80px;
+            width: 90px;
+            height: 90px;
+            background: var(--sun);
+            border-radius: 50%;
+            box-shadow: 0 0 0 18px rgba(255, 215, 0, .22), 0 0 0 36px rgba(255, 215, 0, .1);
+            animation: sunPulse 3s ease-in-out infinite;
+            z-index: 1;
+        }
+
+        @keyframes sunPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 18px rgba(255, 215, 0, .22), 0 0 0 36px rgba(255, 215, 0, .1);
+            }
+
+            50% {
+                box-shadow: 0 0 0 28px rgba(255, 215, 0, .3), 0 0 0 54px rgba(255, 215, 0, .15);
+            }
+        }
+
+        /* sun rays */
+        .sun-rays {
+            position: absolute;
+            top: 10px;
+            right: 58px;
+            width: 130px;
+            height: 130px;
+            animation: rotateSun 12s linear infinite;
+            z-index: 0;
+        }
+
+        .ray {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 6px;
+            height: 48px;
+            background: linear-gradient(to top, rgba(255, 215, 0, .7), transparent);
+            border-radius: 3px;
+            transform-origin: bottom center;
+            margin-left: -3px;
+        }
+
+        @keyframes rotateSun {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── CLOUDS ── */
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: .92;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .08));
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .c1 {
+            width: 160px;
+            height: 54px;
+            top: 60px;
+            left: -20px;
+            animation: cloudFloat1 18s linear infinite;
+        }
+
+        .c1::before {
+            width: 80px;
+            height: 80px;
+            top: -38px;
+            left: 24px;
+        }
+
+        .c1::after {
+            width: 56px;
+            height: 56px;
+            top: -26px;
+            left: 76px;
+        }
+
+        .c2 {
+            width: 120px;
+            height: 40px;
+            top: 120px;
+            left: -140px;
+            animation: cloudFloat2 24s linear infinite;
+        }
+
+        .c2::before {
+            width: 62px;
+            height: 62px;
+            top: -30px;
+            left: 16px;
+        }
+
+        .c2::after {
+            width: 44px;
+            height: 44px;
+            top: -20px;
+            left: 60px;
+        }
+
+        .c3 {
+            width: 100px;
+            height: 34px;
+            top: 40px;
+            right: -110px;
+            animation: cloudFloat3 20s linear infinite;
+        }
+
+        .c3::before {
+            width: 52px;
+            height: 52px;
+            top: -26px;
+            left: 12px;
+        }
+
+        .c3::after {
+            width: 38px;
+            height: 38px;
+            top: -18px;
+            left: 50px;
+        }
+
+        @keyframes cloudFloat1 {
+            from {
+                left: -180px
+            }
+
+            to {
+                left: 110vw
+            }
+        }
+
+        @keyframes cloudFloat2 {
+            from {
+                left: -160px
+            }
+
+            to {
+                left: 110vw
+            }
+        }
+
+        @keyframes cloudFloat3 {
+            from {
+                right: -120px
+            }
+
+            to {
+                right: 110vw
+            }
+        }
+
+        /* ── BIRDS ── */
+        .birds {
+            position: absolute;
+            top: 90px;
+            left: 30%;
+        }
+
+        .bird {
+            display: inline-block;
+            font-size: 22px;
+            margin: 0 6px;
+            animation: birdFly 1.2s ease-in-out infinite alternate;
+        }
+
+        .bird:nth-child(2) {
+            animation-delay: .3s;
+            font-size: 16px;
+        }
+
+        .bird:nth-child(3) {
+            animation-delay: .6s;
+            font-size: 18px;
+        }
+
+        @keyframes birdFly {
+            from {
+                transform: translateY(0)
+            }
+
+            to {
+                transform: translateY(-12px)
+            }
+        }
+
+        /* ── FLOATING STARS / SPARKLES ── */
+        .sparkles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .sp {
+            position: absolute;
+            font-size: 22px;
+            animation: spFloat 4s ease-in-out infinite;
+            opacity: .8;
+        }
+
+        @keyframes spFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: .8;
+            }
+
+            50% {
+                transform: translateY(-20px) rotate(20deg);
+                opacity: 1;
+            }
+        }
+
+        /* ── GROUND ELEMENTS ── */
+        .ground-decor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 46%;
+            pointer-events: none;
+        }
+
+        .flowers {
+            position: absolute;
+            bottom: 10px;
+            display: flex;
+            gap: 18px;
+            left: 30px;
+        }
+
+        .flower {
+            font-size: 36px;
+            animation: sway 2.5s ease-in-out infinite alternate;
+            transform-origin: bottom center;
+        }
+
+        .flower:nth-child(2) {
+            animation-delay: .4s;
+            font-size: 28px;
+        }
+
+        .flower:nth-child(3) {
+            animation-delay: .8s;
+        }
+
+        .flower:nth-child(4) {
+            animation-delay: .2s;
+            font-size: 32px;
+        }
+
+        @keyframes sway {
+            from {
+                transform: rotate(-8deg)
+            }
+
+            to {
+                transform: rotate(8deg)
+            }
+        }
+
+        .flowers-right {
+            position: absolute;
+            bottom: 10px;
+            right: 30px;
+            display: flex;
+            gap: 18px;
+        }
+
+        .mushrooms {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+        }
+
+        .mush {
+            font-size: 30px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .mush:nth-child(2) {
+            animation-delay: .5s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        /* ── MAIN CARD ── */
+        .card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -54%);
+            width: min(520px, 90vw);
+            background: rgba(255, 255, 255, .95);
+            border-radius: 36px;
+            padding: 44px 36px 36px;
+            text-align: center;
+            box-shadow: 0 12px 60px rgba(60, 40, 120, .2), 0 2px 0 6px rgba(255, 255, 255, .6);
+            border: 4px solid rgba(255, 255, 255, .8);
+            animation: cardAppear .9s cubic-bezier(.34, 1.56, .64, 1) forwards;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -40%) scale(.8);
+            }
+
+            to {
+                opacity: 1;
+                transform: translate(-50%, -54%) scale(1);
+            }
+        }
+
+        /* rainbow top bar */
+        .rainbow-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            border-radius: 36px 36px 0 0;
+            background: linear-gradient(90deg, #ff6b6b, #ffa94d, #ffe066, #51cf66, #339af0, #cc5de8);
+        }
+
+        .character {
+            font-size: 72px;
+            line-height: 1;
+            margin-bottom: 8px;
+            display: inline-block;
+            animation: charBounce 1.6s ease-in-out infinite;
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .15));
+        }
+
+        @keyframes charBounce {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-3deg) scale(1);
+            }
+
+            40% {
+                transform: translateY(-18px) rotate(3deg) scale(1.08);
+            }
+
+            60% {
+                transform: translateY(-10px) rotate(-2deg) scale(1.04);
+            }
+        }
+
+        .subtitle-emoji {
+            font-size: 26px;
+            letter-spacing: 6px;
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(1.8rem, 5vw, 2.6rem);
+            color: var(--text-dark);
+            line-height: 1.15;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #FF6EB4, #A78BFA, #FF8C42);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .greeting {
+            font-size: 1.1rem;
+            color: #6b5b8e;
+            font-weight: 600;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* feature badges */
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .badge {
+            background: var(--yellow);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: .85rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, .1);
+            animation: badgePop .5s cubic-bezier(.34, 1.56, .64, 1) backwards;
+        }
+
+        .badge:nth-child(1) {
+            animation-delay: .6s;
+            background: #ffd6e7;
+        }
+
+        .badge:nth-child(2) {
+            animation-delay: .75s;
+            background: #c3f0ca;
+        }
+
+        .badge:nth-child(3) {
+            animation-delay: .9s;
+            background: #d0ebff;
+        }
+
+        @keyframes badgePop {
+            from {
+                transform: scale(0)
+            }
+
+            to {
+                transform: scale(1)
+            }
+        }
+
+        /* start button */
+        .btn-start {
+            display: inline-block;
+            padding: 18px 52px;
+            background: linear-gradient(135deg, #2EC866, #1AAB52);
+            color: white;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.55rem;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 8px 0 #148240, 0 12px 30px rgba(46, 200, 102, .4);
+            transition: transform .15s, box-shadow .15s;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            animation: btnAppear .7s cubic-bezier(.34, 1.56, .64, 1) 1s backwards;
+        }
+
+        @keyframes btnAppear {
+            from {
+                transform: scale(0)
+            }
+
+            to {
+                transform: scale(1)
+            }
+        }
+
+        .btn-start::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -60%;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 255, 255, .25);
+            transform: skewX(-20deg);
+            animation: shimmer 2.5s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                left: -60%
+            }
+
+            50% {
+                left: 120%
+            }
+        }
+
+        .btn-start:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 0 #148240, 0 18px 40px rgba(46, 200, 102, .5);
+        }
+
+        .btn-start:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #148240, 0 6px 20px rgba(46, 200, 102, .3);
+        }
+
+        .btn-icon {
+            margin-right: 8px;
+            font-size: 1.4rem;
+            vertical-align: middle;
+        }
+
+        .hint {
+            margin-top: 16px;
+            font-size: .82rem;
+            color: #aaa;
+            letter-spacing: .5px;
+        }
+
+        /* ── CONFETTI PARTICLES ── */
+        .confetti-wrap {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .cf {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: cfFall linear infinite;
+        }
+
+        @keyframes cfFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ── RAINBOW ARC ── */
+        .rainbow {
+            position: absolute;
+            bottom: 44%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            height: 170px;
+            border-radius: 170px 170px 0 0;
+            border: 0 solid transparent;
+            border-top: 18px solid rgba(255, 100, 100, .3);
+            box-shadow:
+                inset 0 -12px 0 rgba(255, 165, 0, .3),
+                inset 0 -24px 0 rgba(255, 255, 0, .3),
+                inset 0 -36px 0 rgba(100, 220, 100, .3),
+                inset 0 -48px 0 rgba(80, 160, 255, .3),
+                inset 0 -60px 0 rgba(180, 80, 255, .3);
+            opacity: .6;
+            z-index: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sky elements -->
+    <div class="sun-rays">
+        <div class="ray" style="transform:rotate(0deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(45deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(90deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(135deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(180deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(225deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(270deg) translateY(-65px)"></div>
+        <div class="ray" style="transform:rotate(315deg) translateY(-65px)"></div>
+    </div>
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="birds">
+        <span class="bird">🐦</span>
+        <span class="bird">🐤</span>
+        <span class="bird">🦋</span>
+    </div>
+
+    <!-- Sparkles -->
+    <div class="sparkles" id="sparkles"></div>
+
+    <!-- Rainbow -->
+    <div class="rainbow"></div>
+
+    <!-- Ground decor -->
+    <div class="ground-decor">
+        <div class="flowers">
+            <span class="flower">🌸</span>
+            <span class="flower">🌼</span>
+            <span class="flower">🌺</span>
+            <span class="flower">🌻</span>
+        </div>
+        <div class="flowers flowers-right">
+            <span class="flower">🌷</span>
+            <span class="flower">🌼</span>
+            <span class="flower">🌸</span>
+            <span class="flower">🌺</span>
+        </div>
+        <div class="mushrooms">
+            <span class="mush">🍄</span>
+            <span class="mush">🦔</span>
+            <span class="mush">🐇</span>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="card">
+        <div class="rainbow-bar"></div>
+
+        <div class="character">🦄</div>
+        <div class="subtitle-emoji">⭐🌈✨🎉🎮</div>
+
+        <h1>Chào Mừng Bạn Nhỏ<br>Đến Vương Quốc Vui Vẻ!</h1>
+
+        <p class="greeting">
+            Xin chào các bạn nhỏ yêu quý! 🌟<br>
+            Hãy cùng nhau khám phá thế giới kỳ diệu,<br>
+            học hỏi và vui chơi thật thỏa thích nhé! 🎈
+        </p>
+
+        <div class="badges">
+            <span class="badge">🎨 Sáng tạo</span>
+            <span class="badge">🧠 Học vui</span>
+            <span class="badge">🏆 Thử thách</span>
+        </div>
+
+        <a class="btn-start" href="index10.html">
+            <span class="btn-icon">🚀</span> Bắt Đầu Thôi!
+        </a>
+        <p class="hint">Nhấn vào nút để bắt đầu cuộc phiêu lưu ✨</p>
+    </div>
+
+    <!-- Confetti -->
+    <div class="confetti-wrap" id="confetti"></div>
+
+    <script>
+        // Sparkles
+        const sparkleEmojis = ['⭐', '🌟', '✨', '💫', '🌠'];
+        const sparklesEl = document.getElementById('sparkles');
+        for (let i = 0; i < 18; i++) {
+            const sp = document.createElement('div');
+            sp.className = 'sp';
+            sp.textContent = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+            sp.style.left = Math.random() * 96 + '%';
+            sp.style.top = Math.random() * 55 + '%';
+            sp.style.fontSize = (14 + Math.random() * 20) + 'px';
+            sp.style.animationDelay = (Math.random() * 4) + 's';
+            sp.style.animationDuration = (3 + Math.random() * 3) + 's';
+            sparklesEl.appendChild(sp);
+        }
+
+        // Confetti
+        const colors = ['#FF6EB4', '#FFD700', '#51cf66', '#339af0', '#cc5de8', '#FF8C42', '#FFF176'];
+        const confettiEl = document.getElementById('confetti');
+        for (let i = 0; i < 50; i++) {
+            const cf = document.createElement('div');
+            cf.className = 'cf';
+            cf.style.left = Math.random() * 100 + 'vw';
+            cf.style.background = colors[Math.floor(Math.random() * colors.length)];
+            cf.style.width = (8 + Math.random() * 8) + 'px';
+            cf.style.height = (8 + Math.random() * 8) + 'px';
+            cf.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+            cf.style.animationDelay = (Math.random() * 8) + 's';
+            cf.style.animationDuration = (5 + Math.random() * 6) + 's';
+            cf.style.opacity = 0.7 + Math.random() * 0.3;
+            confettiEl.appendChild(cf);
+        }
+    </script>
+</body>
+
+</html>

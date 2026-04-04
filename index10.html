@@ -1,0 +1,802 @@
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0
+    }
+
+    .gw {
+        position: relative;
+        min-height: 100%;
+        overflow: hidden;
+        border-radius: 24px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    .sky {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(175deg, #1565c0 0%, #2196f3 38%, #64b5f6 58%, #b3e5fc 72%, #c8f5a0 72%, #7cb342 100%);
+        z-index: 0;
+    }
+
+    .sun {
+        position: absolute;
+        top: 22px;
+        right: 30px;
+        width: 62px;
+        height: 62px;
+        background: #FFE033;
+        border-radius: 50%;
+        box-shadow: 0 0 0 12px rgba(255, 224, 51, 0.25), 0 0 0 26px rgba(255, 224, 51, 0.10);
+        z-index: 2;
+        animation: sunpulse 4s ease-in-out infinite;
+    }
+
+    @keyframes sunpulse {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 12px rgba(255, 224, 51, 0.25), 0 0 0 26px rgba(255, 224, 51, 0.10);
+        }
+
+        50% {
+            box-shadow: 0 0 0 20px rgba(255, 224, 51, 0.30), 0 0 0 38px rgba(255, 224, 51, 0.12);
+        }
+    }
+
+    .rays {
+        position: absolute;
+        top: 22px;
+        right: 30px;
+        width: 62px;
+        height: 62px;
+        z-index: 2;
+        animation: spin 18s linear infinite;
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg)
+        }
+
+        to {
+            transform: rotate(360deg)
+        }
+    }
+
+    .ray {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 3px;
+        height: 22px;
+        background: rgba(255, 224, 51, 0.4);
+        border-radius: 2px;
+        transform-origin: 50% 0;
+        margin-left: -1.5px;
+        margin-top: -44px;
+    }
+
+    .clouds-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 200%;
+        height: 42%;
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    /* SEA */
+    .sea {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 46%;
+        z-index: 4;
+    }
+
+    .sea-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #1976d2 0%, #0d47a1 45%, #01579b 100%);
+    }
+
+    .sea-light {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(90deg, transparent 0px, transparent 50px, rgba(255, 255, 255, 0.03) 50px, rgba(255, 255, 255, 0.03) 100px);
+    }
+
+    /* FISH CANVAS */
+    .fish-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+    }
+
+    /* BUBBLES */
+    .bubbles {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    .bbl {
+        position: absolute;
+        bottom: 5px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.20);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        animation: bubble linear infinite;
+    }
+
+    @keyframes bubble {
+        0% {
+            transform: translateY(0) scale(1);
+            opacity: 0.7;
+        }
+
+        80% {
+            opacity: 0.3;
+        }
+
+        100% {
+            transform: translateY(-110px) scale(1.4);
+            opacity: 0;
+        }
+    }
+
+    /* WAVES */
+    .wave-wrap {
+        position: absolute;
+        top: -3px;
+        left: 0;
+        width: 100%;
+        z-index: 8;
+        pointer-events: none;
+    }
+
+    .wave-wrap svg {
+        display: block;
+    }
+
+    .w1 {
+        animation: wm1 4s ease-in-out infinite;
+    }
+
+    .w2 {
+        animation: wm2 5.5s ease-in-out infinite;
+    }
+
+    .w3 {
+        animation: wm3 3.2s ease-in-out infinite;
+    }
+
+    @keyframes wm1 {
+
+        0%,
+        100% {
+            d: path("M0 28 Q90 4 180 28 Q270 52 360 28 Q450 4 540 28 Q630 52 720 28 Q810 4 900 28 Q990 52 1080 28 L1080 60 L0 60Z")
+        }
+
+        50% {
+            d: path("M0 38 Q90 14 180 38 Q270 62 360 38 Q450 14 540 38 Q630 62 720 38 Q810 14 900 38 Q990 62 1080 38 L1080 60 L0 60Z")
+        }
+    }
+
+    @keyframes wm2 {
+
+        0%,
+        100% {
+            d: path("M0 18 Q120 38 240 18 Q360 -2 480 18 Q600 38 720 18 Q840 -2 960 18 Q1080 38 1200 18 L1200 60 L0 60Z")
+        }
+
+        50% {
+            d: path("M0 28 Q120 48 240 28 Q360 8 480 28 Q600 48 720 28 Q840 8 960 28 Q1080 48 1200 28 L1200 60 L0 60Z")
+        }
+    }
+
+    @keyframes wm3 {
+
+        0%,
+        100% {
+            d: path("M0 22 Q80 8 160 22 Q240 36 320 22 Q400 8 480 22 Q560 36 640 22 Q720 8 800 22 Q880 36 960 22 L960 60 L0 60Z")
+        }
+
+        50% {
+            d: path("M0 32 Q80 18 160 32 Q240 46 320 32 Q400 18 480 32 Q560 46 640 32 Q720 18 800 32 Q880 46 960 32 L960 60 L0 60Z")
+        }
+    }
+
+    /* CONTENT */
+    .content {
+        position: relative;
+        z-index: 20;
+        padding: 26px 16px 30px;
+    }
+
+    .question {
+        text-align: center;
+        font-size: clamp(17px, 4.5vw, 26px);
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 2px 8px rgba(0, 40, 100, 0.55);
+        margin-bottom: 24px;
+        line-height: 1.4;
+        font-size: 52px;
+        margin-top: 5%;
+    }
+
+    .question span {
+        color: #FFE033;
+    }
+
+    .boats {
+        display: flex;
+        justify-content: center;
+        gap: clamp(10px, 3vw, 40px);
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.93);
+        border-radius: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.7);
+        padding: 12px 8px 14px;
+        cursor: pointer;
+        width: clamp(100px, 27vw, 320px);
+        text-align: center;
+        transition: transform .2s, border-color .2s, box-shadow .2s;
+        user-select: none;
+        box-shadow: 0 4px 16px rgba(0, 60, 140, 0.22);
+    }
+
+    .card:hover {
+        transform: translateY(-8px) scale(1.06);
+        border-color: #FFE033;
+        box-shadow: 0 10px 28px rgba(0, 60, 140, 0.32);
+    }
+
+    .card img {
+        width: 100%;
+        height: clamp(88px, 20vw, 250px);
+        object-fit: cover;
+        display: block;
+        border-radius: 12px;
+        pointer-events: none;
+    }
+
+    .lbl {
+        font-size: clamp(13px, 3vw, 17px);
+        font-weight: 900;
+        color: #0d2a6b;
+    }
+
+    .card.correct {
+        border-color: #2ecc40;
+        background: #eafbea;
+        box-shadow: 0 0 0 5px rgba(46, 204, 64, 0.28);
+        animation: boing .55s ease;
+    }
+
+    .card.wrong {
+        border-color: #e74c3c;
+        background: #fff0f0;
+        box-shadow: 0 0 0 5px rgba(231, 76, 60, 0.25);
+        animation: shake .4s ease;
+    }
+
+    .card.off {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    @keyframes boing {
+
+        0%,
+        100% {
+            transform: scale(1)
+        }
+
+        35% {
+            transform: scale(1.12) translateY(-12px)
+        }
+
+        65% {
+            transform: scale(1.05) translateY(-5px)
+        }
+    }
+
+    @keyframes shake {
+
+        0%,
+        100% {
+            transform: translateX(0)
+        }
+
+        20% {
+            transform: translateX(-9px)
+        }
+
+        40% {
+            transform: translateX(9px)
+        }
+
+        60% {
+            transform: translateX(-7px)
+        }
+
+        80% {
+            transform: translateX(5px)
+        }
+    }
+
+    .fb {
+        text-align: center;
+        margin-top: 18px;
+        min-height: 66px;
+        font-size: clamp(15px, 3.8vw, 21px);
+        font-weight: 900;
+        color: #fff;
+        line-height: 1.5;
+    }
+
+    .fb.ok {
+        color: #c8ffb0;
+    }
+
+    .fb.no {
+        color: #ffd0cc;
+    }
+
+    .stars {
+        display: block;
+        font-size: 28px;
+        letter-spacing: 5px;
+        margin-top: 5px;
+        animation: starscale .6s ease;
+    }
+
+    @keyframes starscale {
+        from {
+            transform: scale(0.3);
+            opacity: 0
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1
+        }
+    }
+
+    .btn-retry {
+        display: inline-block;
+        margin-top: 12px;
+        background: white;
+        color: #0d2a6b;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font-size: 50px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #b89a00;
+        transition: transform .1s, box-shadow .1s;
+    }
+
+    .btn-next {
+        background: #FFE033;
+        color: #FFE033;
+        box-shadow: 0 4px 0 rgb(11, 182, 11);
+        margin-left: 15px;
+    }
+
+    .btn-retry:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #b89a00;
+    }
+
+    .result-message {
+        display: inline-block;
+        border: 4px solid #FFF;
+        border-radius: 20px;
+        padding: 8px;
+        background: #FFF;
+        color: orange;
+    }
+
+    .btn-speak {
+        flex-shrink: 0;
+        width: 46px;
+        height: 46px;
+        border-radius: 20%;
+        background: orange;
+        border: 2.5px solid rgba(255, 255, 255, 0.7);
+        cursor: pointer;
+        justify-content: center;
+        transition: background .2s, transform .15s;
+        box-shadow: 0 2px 8px rgba(0, 60, 140, 0.25);
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        z-index: 10000;
+    }
+
+    .btn-speak:hover {
+        background: rgba(255, 255, 255, 0.38);
+        transform: scale(1.1);
+    }
+
+    .btn-speak.speaking {
+        background: rgba(255, 224, 51, 0.5);
+        border-color: #FFE033;
+        animation: speakPulse .6s ease-in-out infinite alternate;
+    }
+
+    @keyframes speakPulse {
+        from {
+            transform: scale(1);
+        }
+
+        to {
+            transform: scale(1.15);
+        }
+    }
+
+    .btn-speak svg {
+        width: 22px;
+        height: 22px;
+        fill: #fff;
+    }
+</style>
+
+<div class="gw" id="gw">
+    <div class="sky"></div>
+    <div class="rays" id="rays"></div>
+    <div class="sun"></div>
+    <div class="clouds-layer" id="clouds-layer"></div>
+
+    <div class="sea">
+        <div class="sea-bg"></div>
+        <div class="sea-light"></div>
+
+        <canvas class="fish-canvas" id="fish-canvas"></canvas>
+        <div class="bubbles" id="bubbles"></div>
+
+        <div class="wave-wrap">
+            <svg viewBox="0 0 1080 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                style="height:48px;width:100%">
+                <path class="w1"
+                    d="M0 28 Q90 4 180 28 Q270 52 360 28 Q450 4 540 28 Q630 52 720 28 Q810 4 900 28 Q990 52 1080 28 L1080 60 L0 60Z"
+                    fill="rgba(255,255,255,0.18)" />
+                <path class="w2"
+                    d="M0 18 Q120 38 240 18 Q360 -2 480 18 Q600 38 720 18 Q840 -2 960 18 Q1080 38 1200 18 L1200 60 L0 60Z"
+                    fill="rgba(255,255,255,0.13)" />
+                <path class="w3"
+                    d="M0 22 Q80 8 160 22 Q240 36 320 22 Q400 8 480 22 Q560 36 640 22 Q720 8 800 22 Q880 36 960 22 L960 60 L0 60Z"
+                    fill="rgba(255,255,255,0.22)" />
+            </svg>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="question">
+            ⛵ Các hình dưới đây<br /> hình nào là <span>thuyền buồm</span>?
+        </div>
+        <div class="boats" id="boats">
+            <div class="card" id="c-sail" onclick="pick('sail')">
+                <img src="/images/index10/1.jpg" alt="Thuyền buồm"
+                    onerror="this.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/26f5.svg'">
+            </div>
+            <div class="card" id="c-speed" onclick="pick('speed')">
+                <img src="/images/index10/3.jpg" alt="Cano"
+                    onerror="this.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f6a4.svg'">
+            </div>
+            <div class="card" id="c-yacht" onclick="pick('yacht')">
+                <img src="/images/index10/2.jpg" alt="Du thuyền"
+                    onerror="this.src='https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f6f3.svg'">
+            </div>
+        </div>
+
+        <div class="fb" id="fb"></div>
+    </div>
+</div>
+
+<button class="btn-speak" id="btn-speak" title="Nghe câu hỏi" onclick="window.speakQ()">
+    <img src="/images/sound.png" style="width: 42px;" />
+</button>
+
+<audio autoplay id="myAudio" preload="auto" style="display: none;">
+    <source src="/images/index10/audio.mp3" type="audio/mpeg" />
+</audio>
+
+<script>
+    (function () {
+
+        /* SUN RAYS */
+        var raysEl = document.getElementById('rays');
+        for (var i = 0; i < 12; i++) { var r = document.createElement('div'); r.className = 'ray'; r.style.transform = 'rotate(' + (i * 30) + 'deg)'; raysEl.appendChild(r); }
+
+        /* CLOUDS */
+        var cl = document.getElementById('clouds-layer');
+        var cdefs = [
+            { top: '7%', left: '0%', w: 120, h: 38, anim: 'cl1', op: 0.88 },
+            { top: '22%', left: '18%', w: 80, h: 26, anim: 'cl2', op: 0.78 },
+            { top: '4%', left: '36%', w: 140, h: 44, anim: 'cl3', op: 0.90 },
+            { top: '20%', left: '58%', w: 90, h: 30, anim: 'cl4', op: 0.82 },
+            { top: '9%', left: '76%', w: 110, h: 36, anim: 'cl1', op: 0.86 },
+            { top: '6%', left: '105%', w: 125, h: 40, anim: 'cl3', op: 0.87 },
+            { top: '21%', left: '130%', w: 85, h: 28, anim: 'cl4', op: 0.80 },
+            { top: '10%', left: '158%', w: 100, h: 33, anim: 'cl2', op: 0.83 },
+        ];
+        var animDurs = { 'cl1': '28s', 'cl2': '38s', 'cl3': '22s', 'cl4': '32s' };
+        cdefs.forEach(function (d) {
+            var wrap = document.createElement('div');
+            wrap.style.cssText = 'position:absolute;top:' + d.top + ';left:' + d.left + ';animation:cloudmove 0s linear infinite;';
+            wrap.style.animation = 'cloudmoveX ' + animDurs[d.anim] + ' linear infinite';
+            var body = document.createElement('div');
+            body.style.cssText = 'background:rgba(255,255,255,' + d.op + ');border-radius:50px;position:relative;width:' + d.w + 'px;height:' + d.h + 'px;';
+            var b1 = document.createElement('div');
+            b1.style.cssText = 'position:absolute;background:rgba(255,255,255,' + d.op + ');border-radius:50%;width:' + (d.w * 0.5) + 'px;height:' + (d.w * 0.5) + 'px;top:' + (-(d.w * 0.22)) + 'px;left:' + (d.w * 0.08) + 'px;';
+            var b2 = document.createElement('div');
+            b2.style.cssText = 'position:absolute;background:rgba(255,255,255,' + d.op + ');border-radius:50%;width:' + (d.w * 0.38) + 'px;height:' + (d.w * 0.38) + 'px;top:' + (-(d.w * 0.15)) + 'px;left:' + (d.w * 0.46) + 'px;';
+            body.appendChild(b1); body.appendChild(b2); wrap.appendChild(body); cl.appendChild(wrap);
+            var offset = parseFloat(d.left) / 100;
+            var duration = parseFloat(animDurs[d.anim]);
+            wrap._cloudOffset = offset;
+            wrap._cloudSpeed = duration;
+        });
+
+        /* Inject cloud keyframes */
+        var style = document.createElement('style');
+        style.textContent = '@keyframes cloudmoveX{from{transform:translateX(0)}to{transform:translateX(-50%)}}';
+        document.head.appendChild(style);
+
+        /* BUBBLES */
+        var bb = document.getElementById('bubbles');
+        for (var j = 0; j < 18; j++) {
+            var b = document.createElement('div'); b.className = 'bbl';
+            var sz = 3 + Math.random() * 9;
+            b.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;left:' + (Math.random() * 95) + '%;animation-duration:' + (2 + Math.random() * 3.5) + 's;animation-delay:' + (Math.random() * 5) + 's;';
+            bb.appendChild(b);
+        }
+
+        /* FISH on canvas */
+        var cvs = document.getElementById('fish-canvas');
+        var gw = document.getElementById('gw');
+
+        function resizeCanvas() {
+            var sea = cvs.parentElement;
+            cvs.width = sea.offsetWidth;
+            cvs.height = sea.offsetHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        var fishColors = [
+            { body: '#FF6F00', belly: '#FFE0B2', fin: '#E65100', eye: '#fff' },
+            { body: '#E91E63', belly: '#FCE4EC', fin: '#880E4F', eye: '#fff' },
+            { body: '#FFD600', belly: '#FFFDE7', fin: '#F57F17', eye: '#fff' },
+            { body: '#00BCD4', belly: '#E0F7FA', fin: '#006064', eye: '#fff' },
+            { body: '#8BC34A', belly: '#F1F8E9', fin: '#33691E', eye: '#fff' },
+            { body: '#AB47BC', belly: '#F3E5F5', fin: '#6A1B9A', eye: '#fff' },
+            { body: '#FF7043', belly: '#FBE9E7', fin: '#BF360C', eye: '#fff' },
+        ];
+
+        var fishes = [];
+        for (var f = 0; f < 9; f++) {
+            var col = fishColors[f % fishColors.length];
+            var size = 18 + Math.random() * 22;
+            fishes.push({
+                x: Math.random() * 800,
+                y: 30 + Math.random() * 0.75,
+                vy: (Math.random() - 0.5) * 0.3,
+                speed: (0.4 + Math.random() * 0.7) * (Math.random() < 0.5 ? 1 : -1),
+                size: size,
+                col: col,
+                tail: 0,
+                tailDir: 1,
+                tailSpeed: 0.08 + Math.random() * 0.06,
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: 0.03 + Math.random() * 0.03,
+                depth: 0.2 + Math.random() * 0.75,
+            });
+        }
+
+        function drawFish(ctx, fish, cw, ch) {
+            var x = fish.x;
+            var y = fish.depth * ch * 0.85 + 10;
+            var s = fish.size;
+            var dir = fish.speed > 0 ? 1 : -1;
+            var tail = Math.sin(fish.tail) * 0.38;
+            var alpha = 0.55 + fish.depth * 0.4;
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(x, y + Math.sin(fish.wobble) * 3);
+            if (dir < 0) ctx.scale(-1, 1);
+
+            /* BODY */
+            ctx.beginPath();
+            ctx.ellipse(0, 0, s, s * 0.48, 0, 0, Math.PI * 2);
+            ctx.fillStyle = fish.col.body;
+            ctx.fill();
+
+            /* BELLY */
+            ctx.beginPath();
+            ctx.ellipse(s * 0.05, s * 0.08, s * 0.72, s * 0.28, 0, 0, Math.PI * 2);
+            ctx.fillStyle = fish.col.belly;
+            ctx.globalAlpha = alpha * 0.7;
+            ctx.fill();
+            ctx.globalAlpha = alpha;
+
+            /* TAIL */
+            ctx.save();
+            ctx.translate(-s * 0.9, 0);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-s * 0.55, -s * 0.42 + tail * s * 0.5);
+            ctx.lineTo(-s * 0.55, s * 0.42 + tail * s * 0.5);
+            ctx.closePath();
+            ctx.fillStyle = fish.col.fin;
+            ctx.fill();
+            ctx.restore();
+
+            /* DORSAL FIN */
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.2, -s * 0.48);
+            ctx.quadraticCurveTo(s * 0.1, -s * 0.85, s * 0.4, -s * 0.48);
+            ctx.fillStyle = fish.col.fin;
+            ctx.fill();
+
+            /* PECTORAL FIN */
+            ctx.beginPath();
+            ctx.ellipse(s * 0.1, s * 0.22, s * 0.28, s * 0.16, 0.4, 0, Math.PI * 2);
+            ctx.fillStyle = fish.col.fin;
+            ctx.globalAlpha = alpha * 0.8;
+            ctx.fill();
+            ctx.globalAlpha = alpha;
+
+            /* EYE */
+            ctx.beginPath();
+            ctx.arc(s * 0.55, -s * 0.1, s * 0.14, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(s * 0.57, -s * 0.1, s * 0.07, 0, Math.PI * 2);
+            ctx.fillStyle = '#111';
+            ctx.fill();
+
+            /* SCALES hint */
+            ctx.globalAlpha = alpha * 0.18;
+            for (var si = 0; si < 3; si++) {
+                ctx.beginPath();
+                ctx.arc(-s * 0.1 + si * s * 0.32, 0, s * 0.22, Math.PI * 0.8, Math.PI * 2.2);
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        var lastT = 0;
+        function animate(ts) {
+            var dt = Math.min(ts - lastT, 50);
+            lastT = ts;
+            var cw = cvs.width, ch = cvs.height;
+            var ctx = cvs.getContext('2d');
+            ctx.clearRect(0, 0, cw, ch);
+
+            fishes.forEach(function (fish) {
+                fish.x += fish.speed * (dt / 16);
+                fish.wobble += fish.wobbleSpeed;
+                fish.tail += fish.tailSpeed * dt / 16;
+
+                if (fish.speed > 0 && fish.x > cw + fish.size * 2) fish.x = -fish.size * 2;
+                if (fish.speed < 0 && fish.x < -fish.size * 2) fish.x = cw + fish.size * 2;
+
+                drawFish(ctx, fish, cw, ch);
+            });
+            requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+
+
+        console.log('========================= 1')
+
+        var done = false;
+
+        function beep(ok) {
+            try {
+                var ac = new (window.AudioContext || window.webkitAudioContext)();
+                if (ok) {
+                    [523, 659, 784, 1047].forEach(function (f, i) {
+                        var o = ac.createOscillator(), g = ac.createGain();
+                        o.connect(g); g.connect(ac.destination);
+                        o.frequency.value = f; o.type = 'sine';
+                        var t = ac.currentTime + i * 0.13;
+                        g.gain.setValueAtTime(0, t);
+                        g.gain.linearRampToValueAtTime(0.22, t + 0.05);
+                        g.gain.linearRampToValueAtTime(0, t + 0.19);
+                        o.start(t); o.stop(t + 0.22);
+                    });
+                } else {
+                    [320, 230].forEach(function (f, i) {
+                        var o = ac.createOscillator(), g = ac.createGain();
+                        o.connect(g); g.connect(ac.destination);
+                        o.frequency.value = f; o.type = 'sawtooth';
+                        var t = ac.currentTime + i * 0.24;
+                        g.gain.setValueAtTime(0.2, t);
+                        g.gain.linearRampToValueAtTime(0, t + 0.22);
+                        o.start(t); o.stop(t + 0.25);
+                    });
+                }
+            } catch (e) { }
+        }
+
+        window.pick = function (id) {
+            if (done) return; done = true;
+
+            document.querySelectorAll('.card').forEach(function (c) { c.classList.add('off'); });
+
+            var fb = document.getElementById('fb');
+
+            if (id === 'sail') {
+                document.getElementById('c-sail').classList.add('correct');
+                beep(true);
+                fb.className = 'fb ok';
+                fb.innerHTML = '<div class="result-message">🎉 Đúng rồi! Đó là <strong>thuyền buồm</strong>! Giỏi lắm!<span class="stars">⭐⭐⭐</span></div><br><button class="btn-retry" onclick="retry()">🔄</button>&nbsp;<button class="btn-retry btn-next" onclick="next()">▶️</button>';
+            } else {
+                document.getElementById('c-' + id).classList.add('wrong');
+                document.getElementById('c-sail').classList.add('correct');
+                beep(false);
+                fb.className = 'fb no';
+                var name = id === 'speed' ? 'Cano' : 'Du thuyền';
+                fb.innerHTML = '<div class="result-message">❌ Sai mất rồi, hãy thử lại nhé!</div><br><button class="btn-retry" onclick="retry()">🔄</button>';
+            }
+        };
+
+
+        window.next = function () {
+            window.location.href = "index11.html";
+        };
+
+        window.retry = function () {
+            done = false;
+            document.querySelectorAll('.card').forEach(function (c) { c.classList.remove('off', 'correct', 'wrong'); });
+            document.getElementById('fb').className = 'fb';
+            document.getElementById('fb').innerHTML = '';
+        };
+
+        console.log('========================= 2')
+
+        window.speakQ = function () {
+            const audio = document.getElementById("myAudio");
+
+            audio.play().catch(err => {
+                console.log("Play failed:", err);
+            });
+        };
+
+    })();
+
+</script>
+
+<script>
+    window.addEventListener('load', () => {
+        const audio = document.getElementById('myAudio');
+
+        setTimeout(() => {
+            audio.play().catch(err => {
+                console.log('Autoplay prevented:', err);
+            });
+        }, 1000);
+    });
+</script>
