@@ -1,24 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Player</title>
   <style>
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #0c0f14;
-      --accent: #e8c97e;
-      --text: #e2e8f0;
-      --dim: #718096;
+      --bg:      #0c0f14;
+      --accent:  #e8c97e;
+      --text:    #e2e8f0;
+      --dim:     #718096;
       --surface: #151923;
     }
 
@@ -37,44 +30,31 @@
 
     /* ── Vinyl disc ── */
     .disc {
-      width: 200px;
-      height: 200px;
+      width: 200px; height: 200px;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, #1a2236, #232d42, #1a2236,
-          #232d42, #1a2236, #232d42, #1a2236);
-      border: 2px solid rgba(232, 201, 126, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: conic-gradient(
+        from 0deg, #1a2236, #232d42, #1a2236,
+        #232d42, #1a2236, #232d42, #1a2236
+      );
+      border: 2px solid rgba(232,201,126,0.3);
+      display: flex; align-items: center; justify-content: center;
       position: relative;
-      box-shadow: 0 0 50px rgba(232, 201, 126, 0.07), 0 16px 48px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 50px rgba(232,201,126,0.07), 0 16px 48px rgba(0,0,0,0.5);
     }
-
     .disc::before {
       content: '';
-      position: absolute;
-      inset: 12px;
+      position: absolute; inset: 12px;
       border-radius: 50%;
-      border: 1px solid rgba(232, 201, 126, 0.12);
+      border: 1px solid rgba(232,201,126,0.12);
     }
-
     .disc-dot {
-      width: 18px;
-      height: 18px;
+      width: 18px; height: 18px;
       border-radius: 50%;
       background: var(--bg);
       border: 2px solid var(--accent);
     }
-
-    .disc.spinning {
-      animation: spin 5s linear infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
+    .disc.spinning { animation: spin 5s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ── Track info ── */
     .track-name {
@@ -84,19 +64,14 @@
     }
 
     /* ── Progress ── */
-    .progress-wrap {
-      width: min(320px, 85vw);
-    }
-
+    .progress-wrap { width: min(320px, 85vw); }
     .bar {
-      width: 100%;
-      height: 3px;
+      width: 100%; height: 3px;
       background: var(--surface);
       border-radius: 2px;
       cursor: pointer;
       margin-bottom: 0.5rem;
     }
-
     .bar-fill {
       height: 100%;
       background: var(--accent);
@@ -104,100 +79,51 @@
       width: 0%;
       transition: width 0.25s linear;
     }
-
     .times {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--dim);
+      display: flex; justify-content: space-between;
+      font-size: 0.75rem; color: var(--dim);
       font-variant-numeric: tabular-nums;
     }
 
     /* ── Controls ── */
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 1.8rem;
-    }
-
+    .controls { display: flex; align-items: center; gap: 1.8rem; }
     .btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--dim);
-      padding: 0.4rem;
+      background: none; border: none; cursor: pointer;
+      color: var(--dim); padding: 0.4rem;
       transition: color 0.2s, transform 0.15s;
-      display: flex;
-      align-items: center;
+      display: flex; align-items: center;
     }
-
-    .btn:hover {
-      color: var(--accent);
-    }
-
-    .btn:active {
-      transform: scale(0.9);
-    }
+    .btn:hover { color: var(--accent); }
+    .btn:active { transform: scale(0.9); }
 
     .btn-play {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
+      width: 60px; height: 60px; border-radius: 50%;
       border: 1.5px solid var(--accent) !important;
       color: var(--accent) !important;
     }
 
     /* ── Status ── */
     .status {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--dim);
+      display: flex; align-items: center; gap: 0.5rem;
+      font-size: 0.75rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--dim);
     }
-
     .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--dim);
-      transition: background 0.3s;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--dim); transition: background 0.3s;
     }
-
-    .dot.on {
-      background: var(--accent);
-      animation: blink 1.4s ease infinite;
-    }
-
-    @keyframes blink {
-
-      0%,
-      100% {
-        opacity: 1
-      }
-
-      50% {
-        opacity: 0.3
-      }
-    }
+    .dot.on { background: var(--accent); animation: blink 1.4s ease infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
     /* ── Back link ── */
     .back {
-      font-size: 0.78rem;
-      color: var(--dim);
-      text-decoration: none;
-      letter-spacing: 0.08em;
+      font-size: 0.78rem; color: var(--dim);
+      text-decoration: none; letter-spacing: 0.08em;
       transition: color 0.2s;
     }
-
-    .back:hover {
-      color: var(--accent);
-    }
+    .back:hover { color: var(--accent); }
   </style>
 </head>
-
 <body>
 
   <div class="disc" id="disc">
@@ -207,9 +133,7 @@
   <div class="track-name" id="trackName">Loading…</div>
 
   <div class="progress-wrap">
-    <div class="bar" id="bar">
-      <div class="bar-fill" id="fill"></div>
-    </div>
+    <div class="bar" id="bar"><div class="bar-fill" id="fill"></div></div>
     <div class="times">
       <span id="cur">0:00</span>
       <span id="dur">0:00</span>
@@ -218,29 +142,21 @@
 
   <div class="controls">
     <button class="btn" onclick="audio.currentTime=0;audio.play()" title="Restart">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="1 4 1 10 7 10" />
-        <path d="M3.51 15a9 9 0 1 0 .49-3.51" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/>
       </svg>
     </button>
 
     <button class="btn btn-play" id="btnPlay" onclick="togglePlay()">
-      <svg id="iPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-        <polygon points="5,3 19,12 5,21" />
-      </svg>
-      <svg id="iPause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none">
-        <rect x="6" y="4" width="4" height="16" rx="1" />
-        <rect x="14" y="4" width="4" height="16" rx="1" />
-      </svg>
+      <svg id="iPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+      <svg id="iPause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
     </button>
 
     <button class="btn" onclick="toggleMute()" title="Mute">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-        stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
       </svg>
     </button>
   </div>
@@ -258,16 +174,16 @@
   </audio>
 
   <script>
-    const audio = document.getElementById('audio');
-    const disc = document.getElementById('disc');
-    const fill = document.getElementById('fill');
-    const cur = document.getElementById('cur');
-    const dur = document.getElementById('dur');
-    const dot = document.getElementById('dot');
+    const audio  = document.getElementById('audio');
+    const disc   = document.getElementById('disc');
+    const fill   = document.getElementById('fill');
+    const cur    = document.getElementById('cur');
+    const dur    = document.getElementById('dur');
+    const dot    = document.getElementById('dot');
     const status = document.getElementById('statusTxt');
-    const iPlay = document.getElementById('iPlay');
+    const iPlay  = document.getElementById('iPlay');
     const iPause = document.getElementById('iPause');
-    const name = document.getElementById('trackName');
+    const name   = document.getElementById('trackName');
 
     // Show track name from src
     const src = audio.querySelector('source').getAttribute('src');
@@ -275,14 +191,14 @@
 
     function fmt(s) {
       if (!s || isNaN(s)) return '0:00';
-      return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      return `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
     }
 
     audio.addEventListener('timeupdate', () => {
       const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
       fill.style.width = pct + '%';
-      cur.textContent = fmt(audio.currentTime);
-      dur.textContent = fmt(audio.duration);
+      cur.textContent  = fmt(audio.currentTime);
+      dur.textContent  = fmt(audio.duration);
     });
 
     document.getElementById('bar').addEventListener('click', e => {
@@ -291,14 +207,14 @@
     });
 
     function setPlaying(playing) {
-      iPlay.style.display = playing ? 'none' : 'block';
+      iPlay.style.display  = playing ? 'none'  : 'block';
       iPause.style.display = playing ? 'block' : 'none';
       disc.classList.toggle('spinning', playing);
       dot.classList.toggle('on', playing);
       status.textContent = playing ? 'Now Playing' : 'Paused';
     }
 
-    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('play',  () => setPlaying(true));
     audio.addEventListener('pause', () => setPlaying(false));
     audio.addEventListener('ended', () => setPlaying(false));
 
@@ -306,24 +222,26 @@
     function toggleMute() { audio.muted = !audio.muted; }
 
     // ══════════════════════════════════════════════════
-    //  AUTOPLAY LOGIC
+    //  AUTOPLAY FOR SAFARI / iPadOS
     //
-    //  Safari iOS requires a user gesture to play audio.
-    //  When coming from a.html, the navigation click itself
-    //  counts as that gesture — so we play immediately.
-    //
-    //  We signal the intent via the URL hash: b.html#autoplay
+    //  window.open() in a.html carries the tap gesture into
+    //  this page load — Safari allows audio.play() immediately.
+    //  pageshow also handles Safari bfcache page restores.
     // ══════════════════════════════════════════════════
-    if (window.location.hash === '#autoplay') {
-      // Small timeout lets the page finish rendering first
-      setTimeout(() => {
+    function tryAutoplay() {
+      if (window.location.hash === '#autoplay') {
         audio.play().catch(() => {
-          status.textContent = 'Tap play to start';
+          status.textContent = 'Tap \u25b6 to start';
         });
-      }, 100);
+      }
     }
+
+    tryAutoplay();
+
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) tryAutoplay();
+    });
   </script>
 
 </body>
-
 </html>

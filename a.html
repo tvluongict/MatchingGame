@@ -37,8 +37,15 @@
 
   <script>
     function openPlayer() {
-      // Pass a flag via URL hash so b.html knows to autoplay
-      window.location.href = 'b.html#autoplay';
+      /*
+        window.open() called DIRECTLY inside a tap/click handler
+        is recognized by Safari as a user gesture — this allows
+        b.html to call audio.play() immediately on load.
+
+        '_self'  = replace current tab (feels like normal navigation)
+        '_blank' = open in a new tab
+      */
+      window.open('b.html#autoplay', '_self');
     }
   </script>
 
