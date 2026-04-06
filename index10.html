@@ -518,8 +518,7 @@
         </div>
 
         <div class="fb" id="fb1" style="display: none;">
-            <div class="result-message">🎉 Xuất Sắc! Em đã chọn đúng rồi<span
-                    class="stars">⭐⭐⭐</span>
+            <div class="result-message">🎉 Xuất Sắc! Em đã chọn đúng rồi<span class="stars">⭐⭐⭐</span>
             </div>
             <div>
                 <button id="btn-back" class="btn-retry btn-next" onclick="back()" style="margin-right: 15px">◀️</button>
@@ -833,6 +832,7 @@
         };
 
         window.changeTest = function changeTest(folder) {
+            debugger;
             window.retry();
 
             $('#img-1').attr('src', '/images/' + folder + '/1.jpg');
@@ -847,32 +847,30 @@
 
             if (folder == 'index10') {
                 window.correctAnswer = 'sail';
-                $('#lb-title').html('thuyền buồm');
+                $('#div-question').html('⛵ Các hình dưới đây<br> hình nào là <span id="lb-title">thuyền buồm</span>?');
 
             }
 
             if (folder == 'index11') {
                 window.correctAnswer = 'speed';
-                $('#lb-title').html('thân thuyền');
+                $('#div-question').html('⛵ Các hình dưới đây<br> hình nào là <span id="lb-title">thân thuyền</span>?');
 
             }
 
             if (folder == 'index12') {
                 window.correctAnswer = 'speed';
-                $('#lb-title').html('cột buồm');
+                $('#div-question').html('⛵ Các hình dưới đây<br> hình nào là <span id="lb-title">cột buồm</span>?');
 
             }
 
             if (folder == 'index13') {
                 window.correctAnswer = 'yacht';
-                $('#lb-title').html('cánh buồm');
-
+                $('#div-question').html('⛵ Các hình dưới đây<br> hình nào là <span id="lb-title">cánh buồm</span>?');
             }
 
             if (folder == 'index14') {
                 window.correctAnswer = 'yacht';
                 $('#div-question').html('⛵ Thuyền buồm cần gì để <br /><span>di chuyền nhanh hơn</span>?');
-
             }
         };
 
