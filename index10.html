@@ -389,6 +389,7 @@
         cursor: pointer;
         box-shadow: 0 4px 0 #b89a00;
         transition: transform .1s, box-shadow .1s;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }
 
     .btn-next {
@@ -410,6 +411,7 @@
         padding: 8px;
         background: #FFF;
         color: orange;
+        width: 418px;
     }
 
     .btn-speak {
@@ -517,32 +519,31 @@
             </div>
         </div>
 
-        <div class="fb" id="fb1" style="display: none;">
-            <div class="result-message">🎉 Xuất Sắc! Em đã chọn đúng rồi<span class="stars">⭐⭐⭐</span>
+        <div class="fb" id="fb1">
+            <div class="result-message" style="display: none;">🎉 Xuất Sắc! Em đã chọn đúng rồi<span class="stars">⭐⭐⭐</span>
             </div>
             <div>
-                <button id="btn-back" class="btn-retry btn-next" onclick="back()" style="margin-right: 15px">◀️</button>
-                <button class="btn-retry" onclick="retry()">🔄</button>
+                <button class="btn-retry" onclick="playAgain()">🔄 Chơi lại</button>
                 <button id="btn-next" class="btn-retry btn-next" onclick="next()">▶️</button>
             </div>
         </div>
 
         <div class="fb" id="fb2" style="display: none;">
-            <div class="result-message">❌ Sai mất rồi, hãy thử lại nhé!</div>
-            <div>
-                <button class="btn-retry" onclick="retry()">🔄</button>
-            </div>
+            <div class="result-message">❌ Sai mất rồi, hãy thử lại nhé!</div>            
         </div>
     </div>
 </div>
+
 <!-- 
 <button class="btn-speak" id="btn-speak" title="Nghe câu hỏi" onclick="window.speakQ()">
     <img src="/images/sound.png" style="width: 42px;" />
 </button> -->
 
-<audio autoplay id="myAudio" preload="auto" style="display: none;">
+<audio id="myAudio" preload="auto" style="display: none;">
     <source src="/images/index10/audio.mp3" type="audio/mpeg" />
 </audio>
+
+<audio id="correctAudioPlayer" src="/audio/votay2.mp3" style="display:none;"></audio>
 
 <script src="/jquery/jquery-4.0.0.min.js"></script>
 
@@ -550,6 +551,8 @@
     (function () {
         window.currentTest = 10;
         window.correctAnswer = 'sail';
+
+        window.correctAudio = document.getElementById("correctAudioPlayer");
 
         /* SUN RAYS */
         var raysEl = document.getElementById('rays');
@@ -769,6 +772,13 @@
             } catch (e) { }
         }
 
+        function playAudio(audio) {
+            if (!audio) return;
+            const clone = audio.cloneNode();
+            clone.currentTime = 0;
+            clone.play().catch(err => console.log("Audio failed:", err));
+        }
+
         window.showSuccess = function (correct) {
             if (window.currentTest == 14) {
                 $('#btn-next').hide();
@@ -784,11 +794,13 @@
 
             var fb = document.getElementById('fb1');
             document.getElementById('c-' + correct).classList.add('correct');
-            beep(true);
+
             fb.className = 'fb ok';
 
             $('#fb2').hide();
-            $('#fb1').show();
+            $('#fb1 .result-message').show();
+
+            playAudio(window.correctAudio);
         };
 
         window.showError = function (id, correct) {
@@ -799,13 +811,15 @@
             beep(false);
             fb.className = 'fb no';
 
-            $('#fb1').hide();
+            $('#fb1 .result-message').hide();
             $('#fb2').show();
 
             setTimeout(() => {
                 window.retry();
-            }, 2000);
+            }, 1500);
         };
+
+        
 
         window.pick = function (id) {
             if (done) return; done = true;
@@ -824,15 +838,13 @@
             done = false;
             document.querySelectorAll('.card').forEach(function (c) { c.classList.remove('off', 'correct', 'wrong'); });
 
-            $('#fb1').hide();
+            $('#fb1 .result-message').hide();
             $('#fb2').hide();
 
-            document.getElementById('fb1').className = 'fb';
             document.getElementById('fb2').className = 'fb';
         };
 
         window.changeTest = function changeTest(folder) {
-            debugger;
             window.retry();
 
             $('#img-1').attr('src', '/images/' + folder + '/1.jpg');
@@ -853,7 +865,7 @@
 
             if (folder == 'index11') {
                 window.correctAnswer = 'speed';
-                $('#div-question').html('⛵ Các hình dưới đây<br> hình nào là <span id="lb-title">thân thuyền</span>?');
+                $('#div-question').html('⛵ Các hình dưới đây<br> hình nào là <span id="lb-title">thân thuyền</span> buồm?');
 
             }
 
@@ -888,6 +900,11 @@
             }
         };
 
+        window.playAgain = function () {
+            window.currentTest = 10;
+            window.changeTest('index' + window.currentTest);
+        };
+
         window.speakQ = function () {
             const audio = document.getElementById("myAudio");
 
@@ -903,16 +920,6 @@
 <script>
     const pageA = document.getElementById('page-a');
     const pageB = document.getElementById('gw');
-
-    window.addEventListener('load', () => {
-        const audio = document.getElementById('myAudio');
-
-        setTimeout(() => {
-            audio.play().catch(err => {
-                console.log('Autoplay prevented:', err);
-            });
-        }, 1000);
-    });
 
     document.getElementById('btnOpen').addEventListener('click', () => {
         pageA.style.display = 'none';
