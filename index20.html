@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chọn từ có chứa chữ cái</title>
+    <link rel="stylesheet" href="style20.css">
+</head>
+
+<body>
+    <div class="gw" id="gw">
+        <div class="sky"></div>
+        <div class="rays" id="rays"></div>
+        <div class="sun"></div>
+        <div class="clouds-layer" id="clouds-layer"></div>
+
+        <div class="sea">
+            <div class="sea-bg"></div>
+            <div class="sea-light"></div>
+
+            <canvas class="fish-canvas" id="fish-canvas"></canvas>
+            <div class="bubbles" id="bubbles"></div>
+
+            <div class="wave-wrap">
+                <svg viewBox="0 0 1080 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                    style="height:48px;width:100%">
+                    <path class="w1"
+                        d="M0 28 Q90 4 180 28 Q270 52 360 28 Q450 4 540 28 Q630 52 720 28 Q810 4 900 28 Q990 52 1080 28 L1080 60 L0 60Z"
+                        fill="rgba(255,255,255,0.18)" />
+                    <path class="w2"
+                        d="M0 18 Q120 38 240 18 Q360 -2 480 18 Q600 38 720 18 Q840 -2 960 18 Q1080 38 1200 18 L1200 60 L0 60Z"
+                        fill="rgba(255,255,255,0.13)" />
+                    <path class="w3"
+                        d="M0 22 Q80 8 160 22 Q240 36 320 22 Q400 8 480 22 Q560 36 640 22 Q720 8 800 22 Q880 36 960 22 L960 60 L0 60Z"
+                        fill="rgba(255,255,255,0.22)" />
+                </svg>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="div-question" class="question">
+                Chọn từ có chứa chữ cái <span>U</span> hoặc <span>Ư</span>
+            </div>
+
+            <div class="zones">
+                <div class="zone" data-letter="U">
+                    <div class="zone-badge">U</div>
+                    <div class="zone-items"></div>
+                </div>
+                <div class="zone" data-letter="Ư">
+                    <div class="zone-badge">Ư</div>
+                    <div class="zone-items"></div>
+                </div>
+            </div>
+
+            <div class="pool" id="pool"></div>
+
+            <div class="fb" id="fb"></div>
+        </div>
+    </div>
+
+    <button class="btn-speak" id="btn-speak" title="Nghe câu hỏi" onclick="window.speakQ()">🔊</button>
+
+    <audio id="myAudio" preload="auto" style="display: none;">
+        <source src="/images/index2/audio.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script src="script20.js"></script>
+</body>
+
+</html>
