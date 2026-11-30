@@ -79,7 +79,15 @@ body { background: linear-gradient(180deg, #bfe6ff 0%, #e6f6ff 60%, #fff8e1 100%
 
 .slot-label { margin-top: 4px; font-weight: 800; color: #4b3b32; font-size: clamp(14px, min(3vw, 3vh), 22px); }
 
-.bug { font-size: clamp(34px, min(9vw, 10vh), 90px); line-height: 1; }
+.bug { flex: 0 0 auto; line-height: 0; }
+.bug img {
+    display: block;
+    width: clamp(60px, min(16vw, 22vh), 200px);
+    height: auto;
+    mix-blend-mode: multiply;   /* nền trắng của ảnh hòa vào nền xanh */
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
 .bug.hop { animation: hop .6s ease 2; }
 
 /* PHEP TINH */

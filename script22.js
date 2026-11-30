@@ -57,6 +57,24 @@
         document.addEventListener(t, unlockAudio, { passive: true });
     });
 
+    /* Màn hình "Bấm để bắt đầu": cú bấm đầu tiên là thao tác hợp lệ để trình duyệt cho phép phát âm thanh */
+    (function () {
+        var st = document.createElement('style');
+        st.textContent = '.start-ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:30000;display:flex;align-items:center;justify-content:center;background:rgba(0,30,70,.55)}' +
+            '.start-ov button{font:800 clamp(26px,7vw,44px) "Baloo 2","Comic Sans MS",Arial,sans-serif;padding:18px 44px;border-radius:999px;background:#2fbf5b;color:#fff;border:5px solid #1f9e46;box-shadow:0 8px 0 #1f9e46;cursor:pointer}' +
+            '.start-ov button:active{transform:translateY(4px);box-shadow:0 3px 0 #1f9e46}';
+        document.head.appendChild(st);
+        var ov = document.createElement('div');
+        ov.className = 'start-ov';
+        ov.innerHTML = '<button type="button">▶ Bắt đầu</button>';
+        ov.querySelector('button').addEventListener('click', function () {
+            unlockAudio();
+            beep(true);
+            ov.parentNode.removeChild(ov);
+        });
+        document.body.appendChild(ov);
+    })();
+
     function beep(ok) {
         try {
             var ac = getAc();
