@@ -6,9 +6,6 @@
         slot1: document.getElementById('slot1'),
         slot2: document.getElementById('slot2'),
         bug: document.getElementById('bug'),
-        eq: document.getElementById('eq'),
-        eqMain: document.getElementById('eq-main'),
-        eqSub: document.getElementById('eq-sub'),
         tray: document.getElementById('tray'),
         score: document.getElementById('score'),
         turn: document.getElementById('turn'),
@@ -30,7 +27,70 @@
         return sharedAc;
     }
 
+    /* WAV im lặng dài 0,5s (8kHz, 8-bit, mono). Bản cũ có data=0 byte => iOS coi như kết thúc ngay, không đổi kênh âm thanh */
+    function silentWav() {
+        var n = 4000, s = '', i;
+        function u32(v) { return String.fromCharCode(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); }
+        function u16(v) { return String.fromCharCode(v & 255, (v >> 8) & 255); }
+        s += 'RIFF' + u32(36 + n) + 'WAVEfmt ' + u32(16) + u16(1) + u16(1) + u32(8000) + u32(8000) + u16(1) + u16(8) + 'data' + u32(n);
+        for (i = 0; i < n; i++) s += String.fromCharCode(128);
+        return 'data:audio/wav;base64,' + btoa(s);
+    }
+
+    /* Tiếng beep bằng thẻ <audio>: iOS vẫn phát khi công tắc im lặng bật (Web Audio thì bị tắt) */
+    var beeps = null;
+    function toneWav(freqs, saw) {
+        var rate = 22050, n = Math.floor(((freqs.length - 1) * 0.12 + 0.2) * rate), d = [], i, s = '';
+        for (i = 0; i < n; i++) d.push(0);
+        freqs.forEach(function (f, k) {
+            var st = Math.floor(k * 0.12 * rate), len = Math.floor(0.2 * rate), j, t, ph, w;
+            for (j = 0; j < len && st + j < n; j++) {
+                t = j / rate; ph = (f * t) % 1;
+                w = saw ? (2 * ph - 1) : Math.sin(2 * Math.PI * f * t);
+                d[st + j] += w * Math.max(0, 1 - t / 0.18) * 0.5;
+            }
+        });
+        function u32(v) { return String.fromCharCode(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); }
+        function u16(v) { return String.fromCharCode(v & 255, (v >> 8) & 255); }
+        s += 'RIFF' + u32(36 + n * 2) + 'WAVEfmt ' + u32(16) + u16(1) + u16(1) + u32(rate) + u32(rate * 2) + u16(2) + u16(16) + 'data' + u32(n * 2);
+        for (i = 0; i < n; i++) s += u16(Math.round(Math.max(-1, Math.min(1, d[i])) * 32767) & 65535);
+        return 'data:audio/wav;base64,' + btoa(s);
+    }
+    function getBeeps() {
+        if (!beeps) {
+            var mk = function (src) {
+                var a = document.createElement('audio');
+                a.setAttribute('playsinline', ''); a.preload = 'auto'; a.src = src;
+                return a;
+            };
+            beeps = { ok: mk(toneWav([523, 659, 784], false)), bad: mk(toneWav([320, 230], true)), unlocked: false };
+        }
+        return beeps;
+    }
+    function unlockBeeps() {
+        try {
+            var b = getBeeps();
+            if (b.unlocked) return;
+            b.unlocked = true;
+            [b.ok, b.bad].forEach(function (a) {
+                a.muted = true;
+                var p = a.play();
+                if (p && p.then) p.then(function () { a.pause(); a.currentTime = 0; a.muted = false; })
+                    .catch(function () { b.unlocked = false; a.muted = false; });
+            });
+        } catch (e) { }
+    }
+    function beep(ok) {
+        try {
+            var b = getBeeps(), a = ok ? b.ok : b.bad;
+            a.muted = false; a.currentTime = 0;
+            var p = a.play();
+            if (p && p.catch) p.catch(function () { beepWA(ok); });
+        } catch (e) { beepWA(ok); }
+    }
+
     function unlockAudio() {
+        unlockBeeps();
         try {
             var ac = getAc();
             if (ac) {
@@ -42,7 +102,7 @@
             if (!unlockAudio.el) {
                 var a = document.createElement('audio');
                 a.setAttribute('playsinline', '');
-                a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+                a.src = silentWav();
                 a.loop = true;
                 unlockAudio.el = a;
                 var p = a.play();
@@ -72,7 +132,7 @@
         document.body.appendChild(ov);
     })();
 
-    function beep(ok) {
+    function beepWA(ok) {
         try {
             var ac = getAc();
             if (!ac) return;
@@ -162,12 +222,6 @@
         return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
     }
 
-    function setEq(main, sub, cls) {
-        el.eqMain.textContent = main;
-        el.eqSub.textContent = sub;
-        el.eq.className = 'eq' + (cls ? ' ' + cls : '');
-    }
-
     function submit(n, node) {
         if (locked) return;
         var a = order[round];
@@ -177,7 +231,6 @@
         if (a + n === TARGET) {
             locked = true;
             if (!wrongThisRound) { score++; el.score.textContent = score; }
-            setEq(a + ' + ' + n + ' = ' + TARGET, 'Giỏi quá! Hai cánh có đủ 7 chấm!', 'ok');
             beep(true);
             el.bug.classList.remove('hop'); void el.bug.offsetWidth; el.bug.classList.add('hop');
             Array.prototype.forEach.call(el.tray.children, function (c) { c.classList.add('lock'); });
@@ -185,7 +238,6 @@
         } else {
             wrongThisRound = true;
             beep(false);
-            setEq(a + ' + ' + n + ' = ' + (a + n), a + n < TARGET ? 'Chưa đủ 7 chấm, con thử lại nhé!' : 'Nhiều hơn 7 chấm rồi, con thử lại nhé!', 'no');
             node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
             el.slot2.classList.add('no');
             setTimeout(function () {
@@ -205,7 +257,6 @@
         el.slot2.className = 'slot';
         el.slot2.innerHTML = '<span class="q">?</span>';
         el.bug.classList.remove('hop');
-        setEq(a + ' + ? = ' + TARGET, 'Con hãy đếm thật kỹ nhé!', '');
         buildTray();
     }
 
@@ -216,7 +267,7 @@
     }
 
     function showPopup() {
-        el.popupText.innerHTML = 'Con ghép đúng ngay lần đầu<br><b>' + score + '</b> / ' + order.length + ' lượt';
+        el.popupText.innerHTML = '';
         el.popup.classList.add('show');
         beep(true);
     }

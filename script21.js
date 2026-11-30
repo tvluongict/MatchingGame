@@ -275,8 +275,7 @@
     function showPopup(g, y) {
         popupText.innerHTML =
             '<div class="pp-line pp-green">Giỏ xanh có <b>' + g + '</b> củ cà rốt</div>' +
-            '<div class="pp-line pp-yellow">Giỏ vàng có <b>' + y + '</b> củ cà rốt</div>' +
-            '<div class="pp-sum">' + g + ' + ' + y + ' = ' + total + '</div>';
+            '<div class="pp-line pp-yellow">Giỏ vàng có <b>' + y + '</b> củ cà rốt</div>';
         popup.classList.add('show');
         beep(true);
     }

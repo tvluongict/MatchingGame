@@ -215,9 +215,7 @@
     }
 
     function showPopup() {
-        popupText.innerHTML = links.map(function (l) {
-            return '<div class="pp-line">' + GROUPS[l.a].n + ' + ' + GROUPS[l.b].n + ' = ' + TARGET + '</div>';
-        }).join('');
+        popupText.innerHTML = '';
         popup.classList.add('show');
         beep(true);
     }
