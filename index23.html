@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé ghép cánh bọ rùa</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style23.css">
+</head>
+
+<body>
+    <div class="gw" id="gw">
+        <div class="card-main">
+
+            <h1 class="question" id="div-question"></h1>
+
+            <div class="chips">
+                <span class="chip">⭐ Điểm: <b id="score">0</b></span>
+                <span class="chip">🎯 Lượt: <b id="turn">1</b>/<span id="turns">6</span></span>
+            </div>
+
+            <div class="play" id="play">
+                <div class="slot-wrap">
+                    <div class="slot filled" id="slot1"></div>
+                    <div class="slot-label">Cánh thứ nhất</div>
+                </div>
+                <div class="bug" id="bug">🐞</div>
+                <div class="slot-wrap">
+                    <div class="slot" id="slot2"><span class="q">?</span></div>
+                    <div class="slot-label">Cánh thứ hai</div>
+                </div>
+            </div>
+
+            <div class="eq" id="eq">
+                <div class="eq-main" id="eq-main"></div>
+                <div class="eq-sub" id="eq-sub"></div>
+            </div>
+
+            <div class="tray-title">🌈 Chọn cánh bọ rùa phù hợp</div>
+            <div class="tray" id="tray"></div>
+
+            <div class="actions">
+                <a class="btn ghost" href="index22.html">Bài tập 2</a>
+                <button class="btn ghost" id="btn-reset">Làm lại</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="popup" id="popup">
+        <div class="popup-box">
+            <div class="popup-emoji">🎉</div>
+            <div class="popup-title">Chúc mừng con!</div>
+            <div class="popup-text" id="popup-text"></div>
+            <div class="stars">⭐⭐⭐</div>
+            <div class="popup-actions">
+                <button class="btn ghost" id="popup-retry">Làm lại</button>
+                <button class="btn primary" id="popup-close">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-speak" id="btn-speak" title="Nghe câu hỏi" onclick="window.speakQ()">🔊</button>
+
+    <script src="script23.js"></script>
+</body>
+
+</html>

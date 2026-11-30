@@ -757,3 +757,5 @@ body {
 .basket.full-no {
     animation: shake .4s ease;
 }
+
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }

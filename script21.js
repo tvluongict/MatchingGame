@@ -21,11 +21,46 @@
     /* dùng chung 1 AudioContext (iPad/Safari giới hạn số context được tạo) */
     var sharedAc = null;
 
+    /* iOS Safari: AudioContext chỉ được mở trong lúc người dùng chạm (touchend/click),
+       và công tắc im lặng chặn Web Audio => phát 1 thẻ <audio> câm để chuyển sang kênh "playback" */
+    function getAc() {
+        if (!sharedAc) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            sharedAc = new AC();
+        }
+        return sharedAc;
+    }
+
+    function unlockAudio() {
+        try {
+            var ac = getAc();
+            if (ac) {
+                if (ac.state !== 'running') ac.resume();
+                var b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource();
+                s.buffer = b; s.connect(ac.destination);
+                if (s.start) s.start(0); else s.noteOn(0);
+            }
+            if (!unlockAudio.el) {
+                var a = document.createElement('audio');
+                a.setAttribute('playsinline', '');
+                a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+                a.loop = true;
+                unlockAudio.el = a;
+                var p = a.play();
+                if (p && p.catch) p.catch(function () { unlockAudio.el = null; });
+            }
+        } catch (e) { }
+    }
+    ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'].forEach(function (t) {
+        document.addEventListener(t, unlockAudio, { passive: true });
+    });
+
     function beep(ok) {
         try {
-            if (!sharedAc) sharedAc = new (window.AudioContext || window.webkitAudioContext)();
-            var ac = sharedAc;
-            if (ac.state === 'suspended') ac.resume();
+            var ac = getAc();
+            if (!ac) return;
+            if (ac.state !== 'running') ac.resume();
             var notes = ok ? [523, 659, 784] : [320, 230];
             notes.forEach(function (f, i) {
                 var o = ac.createOscillator(), g = ac.createGain();

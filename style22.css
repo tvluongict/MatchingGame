@@ -157,3 +157,5 @@ body { background: linear-gradient(180deg, #bfe6ff 0%, #e6f6ff 60%, #fff8e1 100%
 .popup-actions { display: flex; gap: 12px; margin-top: 18px; }
 .pp-line { margin: 8px 0 0; padding: 8px 12px; border-radius: 18px; font-weight: 800; background: #d4f7dc; color: #166534; }
 @keyframes popin { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; text-align: center; }
