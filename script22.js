@@ -33,6 +33,17 @@
         return sharedAc;
     }
 
+    /* WAV im lặng dài 0,5s (8kHz, 8-bit, mono). KHÔNG dùng WAV có data=0 byte với loop=true:
+       trình duyệt lặp vô hạn đoạn dài 0s => treo luồng chính và RAM tăng liên tục */
+    function silentWav() {
+        var n = 4000, s = '', i;
+        function u32(v) { return String.fromCharCode(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255); }
+        function u16(v) { return String.fromCharCode(v & 255, (v >> 8) & 255); }
+        s += 'RIFF' + u32(36 + n) + 'WAVEfmt ' + u32(16) + u16(1) + u16(1) + u32(8000) + u32(8000) + u16(1) + u16(8) + 'data' + u32(n);
+        for (i = 0; i < n; i++) s += String.fromCharCode(128);
+        return 'data:audio/wav;base64,' + btoa(s);
+    }
+
     function unlockAudio() {
         try {
             var ac = getAc();
@@ -45,7 +56,7 @@
             if (!unlockAudio.el) {
                 var a = document.createElement('audio');
                 a.setAttribute('playsinline', '');
-                a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+                a.src = silentWav();
                 a.loop = true;
                 unlockAudio.el = a;
                 var p = a.play();
