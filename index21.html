@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tách nhóm củ cà rốt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style21.css">
+</head>
+
+<body>
+    <div class="gw" id="gw">
+        <div class="card-main">
+
+            <h1 class="question" id="div-question"></h1>
+
+            <div class="source" id="source">
+                <div class="apples" id="apples"></div>
+            </div>
+
+            <div class="baskets">
+                <div class="basket green" id="basket-green" data-b="green">
+                    <div class="b-head">
+                        <img src="images/index21/gio-xanh.jpg" alt="Giỏ xanh">
+                        <div class="b-name">Giỏ xanh</div>
+                    </div>
+                    <div class="b-count" id="count-green">0</div>
+                    <div class="b-items" id="items-green"></div>
+                </div>
+                <div class="basket yellow" id="basket-yellow" data-b="yellow">
+                    <div class="b-head">
+                        <img src="images/index21/gio-vang.jpg" alt="Giỏ vàng">
+                        <div class="b-name">Giỏ vàng</div>
+                    </div>
+                    <div class="b-count" id="count-yellow">0</div>
+                    <div class="b-items" id="items-yellow"></div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn ghost" id="btn-reset">Làm lại</button>            </div>
+        </div>
+
+        <div class="fb" id="fb"></div>
+    </div>
+
+    <div class="popup" id="popup">
+        <div class="popup-box">
+            <div class="popup-emoji">🎉</div>
+            <div class="popup-title">Chúc mừng con!</div>
+            <div class="popup-text" id="popup-text"></div>
+            <div class="stars">⭐⭐⭐</div>
+            <div class="popup-actions">
+                <button class="btn ghost" id="popup-retry">Làm lại</button>
+                <button class="btn primary" id="popup-close">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-speak" id="btn-speak" title="Nghe câu hỏi" onclick="window.speakQ()">🔊</button>
+
+    <script src="script21.js"></script>
+</body>
+
+</html>

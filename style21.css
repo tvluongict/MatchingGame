@@ -1,0 +1,759 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: linear-gradient(180deg, #d6ecfa, #eef7ff);
+    min-height: 100vh;
+}
+
+.gw {
+    min-height: 100vh;
+    padding: 16px 14px 28px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1f2937;
+}
+
+.card-main {
+    width: 80%;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 28px;
+    padding: 22px 20px 22px;
+    box-shadow: 0 8px 28px rgba(0, 60, 140, 0.18);
+}
+
+.task-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-left: 52px;
+}
+
+.task-title {
+    font-size: clamp(20px, 5vw, 28px);
+    font-weight: 800;
+}
+
+.tag {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: clamp(14px, 3.6vw, 18px);
+}
+
+.bars {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 18px 52px;
+}
+
+.bar {
+    flex: 1;
+    height: 12px;
+    border-radius: 999px;
+    background: #e5e7eb;
+}
+
+.bar.done {
+    background: #bbf7d0;
+}
+
+.title {
+    text-align: center;
+    color: #15803d;
+    font-size: clamp(24px, 6.4vw, 38px);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.question {
+    padding-left: 52px;
+    padding-right: 52px;
+    text-align: center;
+    font-size: clamp(17px, 4.2vw, 26px);
+    font-weight: 800;
+    line-height: 1.4;
+    color: #15803d;
+    margin-bottom: 16px;
+}
+
+/* SOURCE */
+.source {
+    background: #fff6e5;
+    border-radius: 24px;
+    padding: 16px 12px 14px;
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.source-title {
+    font-size: clamp(17px, 4.6vw, 24px);
+    font-weight: 800;
+    color: #92400e;
+    margin-bottom: 12px;
+}
+
+.apples,
+.b-items {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.apple {
+    width: clamp(64px, 17vw, 110px);
+    height: clamp(64px, 17vw, 110px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(28px, 8vw, 42px);
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-radius: 16px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+
+.apple {
+    touch-action: none;
+}
+
+.apple {
+    flex: 0 0 auto;
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+}
+
+.apple img {
+    display: block;
+    width: 92%;
+    height: 92%;
+    margin: 0;
+    object-fit: contain;
+    object-position: center;
+    pointer-events: none;
+    user-select: none;
+}
+
+.b-items {
+    align-items: center;
+    align-content: flex-start;
+    min-height: 40px;
+}
+
+.apple.dragging {
+    position: relative;
+    z-index: 9999;
+    cursor: grabbing;
+    transition: none;
+    box-shadow: 0 12px 24px rgba(0, 40, 100, 0.4);
+}
+
+.basket.hover {
+    border-color: #f59e0b;
+    transform: scale(1.04);
+    background-image: linear-gradient(rgba(255, 255, 255, .35), rgba(255, 255, 255, .35));
+}
+
+@media (hover: hover) {
+    .apples .apple:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.apple.selected {
+    border-color: #f59e0b;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+    transform: scale(1.1);
+}
+
+.apple.small {
+    width: clamp(40px, 10vw, 56px);
+    height: clamp(40px, 10vw, 56px);
+    font-size: clamp(18px, 5vw, 24px);
+    border-radius: 10px;
+    border-width: 1px;
+}
+
+.apple.pop {
+    animation: boing .45s ease;
+}
+
+.source-hint {
+    margin-top: 10px;
+    color: #6b7280;
+    font-size: clamp(14px, 3.8vw, 19px);
+}
+
+/* BASKETS */
+.baskets {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.basket {
+    flex: 1 1 0;
+    border-radius: 24px;
+    padding: 12px 8px 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: transform .15s, border-color .15s;
+}
+
+.basket.green {
+    background: #dcf3e2;
+}
+
+.basket.yellow {
+    background: #fdefc6;
+}
+
+.basket.ready {
+    border-color: #f59e0b;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.b-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.basket img {
+    width: clamp(40px, 11vw, 64px);
+    height: clamp(40px, 11vw, 64px);
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+    flex: 0 0 auto;
+}
+
+.b-name {
+    font-size: clamp(20px, 5.4vw, 28px);
+    font-weight: 800;
+}
+
+.green .b-name {
+    color: #166534;
+}
+
+.yellow .b-name {
+    color: #a16207;
+}
+
+.b-count {
+    font-size: clamp(40px, 11vw, 64px);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 8px;
+}
+
+.green .b-count {
+    color: #15803d;
+}
+
+.yellow .b-count {
+    color: #a16207;
+}
+
+.b-unit {
+    font-size: clamp(14px, 3.8vw, 19px);
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+/* STATUS */
+.status {
+    background: #f1f5f9;
+    border-radius: 20px;
+    padding: 14px 12px;
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.status.ok {
+    background: #dcfce7;
+}
+
+.status-main {
+    font-size: clamp(18px, 5vw, 26px);
+    font-weight: 800;
+    color: #475569;
+}
+
+.status.ok .status-main {
+    color: #15803d;
+}
+
+.status-sub {
+    margin-top: 4px;
+    font-size: clamp(14px, 3.8vw, 19px);
+    color: #6b7280;
+    line-height: 1.4;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+}
+
+.btn {
+    flex: 1;
+    padding: 14px 10px;
+    border-radius: 18px;
+    font-size: clamp(17px, 4.6vw, 22px);
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.btn.ghost {
+    background: #fff;
+    border: 2px solid #cbd5e1;
+    color: #334155;
+}
+
+.btn.primary {
+    background: #16a34a;
+    border: 2px solid #16a34a;
+    color: #fff;
+}
+
+.btn:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+@keyframes boing {
+
+    0%,
+    100% {
+        transform: scale(1)
+    }
+
+    40% {
+        transform: scale(1.2)
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        transform: scale(1)
+    }
+
+    50% {
+        transform: scale(1.03)
+    }
+}
+
+/* WIN */
+.fb {
+    text-align: center;
+    margin-top: 14px;
+}
+
+.stars {
+    display: block;
+    font-size: 28px;
+    letter-spacing: 5px;
+    margin-top: 5px;
+}
+
+.btn-retry {
+    display: inline-block;
+    margin-top: 12px;
+    background: white;
+    color: #0d2a6b;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 40px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #b89a00;
+}
+
+.btn-next {
+    background: #FFE033;
+    box-shadow: 0 4px 0 rgb(11, 182, 11);
+    margin-left: 15px;
+}
+
+.btn-retry:active {
+    transform: translateY(2px);
+}
+
+.result-message {
+    display: inline-block;
+    border: 4px solid #FFF;
+    border-radius: 20px;
+    padding: 8px 16px;
+    background: #FFF;
+    color: orange;
+    font-weight: 900;
+    font-size: clamp(16px, 3.8vw, 22px);
+}
+
+/* TABLET & MOBILE: full width */
+@media (max-width: 1024px) {
+    .gw {
+        padding: 12px 8px 24px;
+    }
+
+    .card-main {
+        width: 100%;
+    }
+}
+
+/* SPEAK */
+.btn-speak {
+    width: 46px;
+    height: 46px;
+    border-radius: 20%;
+    background: orange;
+    border: 2.5px solid rgba(255, 255, 255, 0.7);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 60, 140, 0.25);
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10000;
+    font-size: 22px;
+}
+
+.btn-speak:hover {
+    transform: scale(1.1);
+}
+
+/* POPUP CHUC MUNG */
+.popup {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 30, 70, 0.55);
+}
+
+.popup.show {
+    display: flex;
+}
+
+.popup-box {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border-radius: 28px;
+    padding: 26px 22px 22px;
+    text-align: center;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    animation: popin .4s ease;
+}
+
+.popup-emoji {
+    font-size: clamp(54px, 14vw, 76px);
+    line-height: 1.1;
+}
+
+.popup-title {
+    margin-top: 6px;
+    font-size: clamp(26px, 7vw, 34px);
+    font-weight: 800;
+    color: #15803d;
+}
+
+.popup-text {
+    margin-top: 8px;
+    font-size: clamp(17px, 4.6vw, 22px);
+    color: #374151;
+    line-height: 1.4;
+}
+
+.popup-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+@keyframes popin {
+    from {
+        transform: scale(.6);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* =====================================================
+   GIAO DIEN LOP MAM NON: chu to tron, nut to de cham,
+   mau tuoi sang, goc bo tron
+   ===================================================== */
+body {
+    background: linear-gradient(180deg, #bfe6ff 0%, #e6f6ff 60%, #fff8e1 100%) fixed;
+}
+
+.gw {
+    font-family: 'Baloo 2', 'Nunito', 'Comic Sans MS', 'Segoe UI', Arial, sans-serif;
+}
+
+.card-main {
+    border-radius: 40px;
+    border: 6px solid #6ec6ff;
+    box-shadow: 0 10px 0 #4aa8e8, 0 18px 30px rgba(0, 80, 160, 0.22);
+    padding: 26px 22px 26px;
+}
+
+.question {
+    color: #e8590c;
+    text-shadow: 0 2px 0 #ffe3c8;
+    line-height: 1.35;
+}
+
+/* o nhom ca rot */
+.source {
+    background: #fff3d6;
+    border: 5px dashed #ffb347;
+    border-radius: 32px;
+    padding: 20px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.apples {
+    gap: 12px;
+}
+
+.apple {
+    background: #fff;
+    border: 4px solid #ffd9a8;
+    border-radius: 24px;
+    box-shadow: 0 4px 0 #ffd9a8;
+    transition: transform .12s, box-shadow .12s, border-color .12s;
+}
+
+.apple:active {
+    transform: scale(.94);
+    box-shadow: 0 1px 0 #ffd9a8;
+}
+
+.apple.selected {
+    border-color: #ff7a00;
+    box-shadow: 0 0 0 6px rgba(255, 122, 0, 0.35), 0 4px 0 #ff7a00;
+    transform: scale(1.1);
+}
+
+.apple.small {
+    border-width: 3px;
+    border-radius: 16px;
+    box-shadow: 0 3px 0 #ffd9a8;
+}
+
+/* hai gio */
+.baskets {
+    gap: 16px;
+}
+
+.basket {
+    border-radius: 32px;
+    border-width: 5px;
+    border-style: solid;
+    padding: 14px 8px 16px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+    transition: transform .15s, box-shadow .15s;
+}
+
+.basket:active {
+    transform: scale(.98);
+}
+
+.basket.green {
+    background: #d4f7dc;
+    border-color: #5fd37e;
+}
+
+.basket.yellow {
+    background: #fff0b8;
+    border-color: #ffc933;
+}
+
+.basket.ready {
+    border-color: #ff7a00;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.basket.hover {
+    border-color: #ff7a00;
+    transform: scale(1.05);
+    box-shadow: 0 0 0 6px rgba(255, 122, 0, 0.3), 0 6px 0 rgba(0, 0, 0, 0.12);
+}
+
+.b-name {
+    font-size: clamp(22px, 5.8vw, 32px);
+}
+
+.basket img {
+    border-radius: 14px;
+    border: 3px solid #fff;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+}
+
+.b-count {
+    font-size: clamp(56px, 14vw, 96px);
+    line-height: 1;
+    margin: 4px 0 10px;
+    text-shadow: 0 3px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* trang thai */
+.status {
+    border-radius: 28px;
+    padding: 16px 14px;
+    background: #eaf4ff;
+    border: 4px solid #cfe6ff;
+}
+
+.status.ok {
+    background: #d4f7dc;
+    border-color: #5fd37e;
+}
+
+.status-main {
+    font-size: clamp(20px, 5.4vw, 30px);
+}
+
+.status-sub {
+    font-size: clamp(16px, 4.2vw, 22px);
+    font-weight: 700;
+}
+
+/* nut bam to, de cham */
+.btn {
+    min-height: 64px;
+    border-radius: 999px;
+    font-size: clamp(20px, 5.2vw, 28px);
+    transition: transform .1s, box-shadow .1s;
+}
+
+.btn.ghost {
+    background: #fff;
+    border: 4px solid #ff8a3d;
+    color: #e8590c;
+    box-shadow: 0 6px 0 #ff8a3d;
+}
+
+.btn.primary {
+    background: #2fbf5b;
+    border: 4px solid #1f9e46;
+    color: #fff;
+    box-shadow: 0 6px 0 #1f9e46;
+}
+
+.btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* popup chuc mung */
+.popup-box {
+    border-radius: 40px;
+    border: 6px solid #ffd54a;
+    box-shadow: 0 10px 0 #ffb300, 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.popup-title {
+    color: #e8590c;
+    font-size: clamp(30px, 8vw, 42px);
+}
+
+.popup-text {
+    font-size: clamp(19px, 5vw, 26px);
+    font-weight: 700;
+}
+
+.popup .stars {
+    font-size: clamp(34px, 9vw, 46px);
+}
+
+/* nut loa */
+.btn-speak {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    font-size: 28px;
+    border-width: 4px;
+}
+
+.question {
+    padding-left: 70px;
+    padding-right: 70px;
+}
+
+/* noi dung popup: so ca rot o tung gio */
+.pp-line {
+    margin: 8px 0 0;
+    padding: 8px 12px;
+    border-radius: 18px;
+    font-weight: 800;
+}
+
+.pp-line b {
+    font-size: 1.5em;
+    padding: 0 4px;
+}
+
+.pp-green {
+    background: #d4f7dc;
+    color: #166534;
+}
+
+.pp-yellow {
+    background: #fff0b8;
+    color: #a16207;
+}
+
+.pp-sum {
+    margin-top: 10px;
+    font-size: 1.3em;
+    font-weight: 800;
+    color: #e8590c;
+}
+
+/* chia chua dung de bai */
+.status.no {
+    background: #ffe3e3;
+    border-color: #ff8a8a;
+    animation: shake .4s ease;
+}
+
+.status.no .status-main {
+    color: #c62828;
+}
+
+/* gio da du so cu: khong nhan them */
+.basket.full {
+    cursor: not-allowed;
+}
+
+.basket.full-no {
+    animation: shake .4s ease;
+}

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tách gộp trong phạm vi 7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style22.css">
+</head>
+
+<body>
+    <div class="gw" id="gw">
+        <div class="card-main">
+            <h1 class="question" id="div-question"></h1>
+
+            <div class="board" id="board">
+                <div class="groups" id="groups"></div>
+                <svg class="lines" id="lines"></svg>
+            </div>
+
+            <div class="actions">
+                <button class="btn ghost" id="btn-reset">Làm lại</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="popup" id="popup">
+        <div class="popup-box">
+            <div class="popup-emoji">🎉</div>
+            <div class="popup-title">Chúc mừng con!</div>
+            <div class="popup-text" id="popup-text"></div>
+            <div class="stars">⭐⭐⭐</div>
+            <div class="popup-actions">
+                <button class="btn ghost" id="popup-retry">Làm lại</button>
+                <button class="btn primary" id="popup-close">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-speak" id="btn-speak" title="Nghe câu hỏi" onclick="window.speakQ()">🔊</button>
+
+    <script src="script22.js"></script>
+</body>
+
+</html>

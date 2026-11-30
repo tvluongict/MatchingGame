@@ -1,0 +1,198 @@
+(function () {
+    var TARGET = 7;
+    /* thứ tự theo bố cục ảnh mẫu: hàng 1 (cà chua, khế, cà tím), hàng 2 (cam, xoài, thanh long) */
+    var GROUPS = [
+        { img: 'tomato.jpg', n: 6 },
+        { img: 'star-fruit.jpg', n: 1 },
+        { img: 'ca-tim.jpg', n: 3 },
+        { img: 'orange.jpg', n: 5 },
+        { img: 'mango.jpg', n: 2 },
+        { img: 'dragon-fruit.jpg', n: 4 }
+    ];
+    var NEED = 3; /* số cặp cần nối */
+
+    var board = document.getElementById('board');
+    var groupsEl = document.getElementById('groups');
+    var svg = document.getElementById('lines');
+    var qEl = document.getElementById('div-question');
+    var popup = document.getElementById('popup');
+    var popupText = document.getElementById('popup-text');
+
+    var cells = [];        /* phần tử DOM của từng nhóm */
+    var links = [];        /* [{a, b}] */
+    var selected = null, popupTimer = null, sharedAc = null;
+
+    function beep(ok) {
+        try {
+            if (!sharedAc) sharedAc = new (window.AudioContext || window.webkitAudioContext)();
+            var ac = sharedAc;
+            if (ac.state === 'suspended') ac.resume();
+            (ok ? [523, 659, 784] : [320, 230]).forEach(function (f, i) {
+                var o = ac.createOscillator(), g = ac.createGain();
+                o.connect(g); g.connect(ac.destination);
+                o.frequency.value = f; o.type = ok ? 'sine' : 'sawtooth';
+                var t = ac.currentTime + i * 0.12;
+                g.gain.setValueAtTime(0.2, t);
+                g.gain.linearRampToValueAtTime(0, t + 0.18);
+                o.start(t); o.stop(t + 0.2);
+            });
+        } catch (e) { }
+    }
+
+    function linkOf(i) {
+        for (var k = 0; k < links.length; k++) if (links[k].a === i || links[k].b === i) return k;
+        return -1;
+    }
+
+    function center(i) {
+        var r = cells[i].getBoundingClientRect(), b = board.getBoundingClientRect();
+        return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2 };
+    }
+
+    function ns(tag) { return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+
+    function drawLines(tempFrom, tempTo) {
+        svg.innerHTML = '';
+        links.forEach(function (l) {
+            var p = center(l.a), q = center(l.b);
+            var ln = ns('line');
+            ln.setAttribute('x1', p.x); ln.setAttribute('y1', p.y);
+            ln.setAttribute('x2', q.x); ln.setAttribute('y2', q.y);
+            svg.appendChild(ln);
+            [p, q].forEach(function (c) {
+                var d = ns('circle');
+                d.setAttribute('cx', c.x); d.setAttribute('cy', c.y); d.setAttribute('r', 8);
+                svg.appendChild(d);
+            });
+        });
+        if (tempFrom !== undefined && tempFrom !== null && tempTo) {
+            var s = center(tempFrom), t = ns('line');
+            t.setAttribute('class', 'temp');
+            t.setAttribute('x1', s.x); t.setAttribute('y1', s.y);
+            t.setAttribute('x2', tempTo.x); t.setAttribute('y2', tempTo.y);
+            svg.appendChild(t);
+        }
+        cells.forEach(function (c, i) {
+            c.classList.toggle('linked', linkOf(i) >= 0);
+            c.classList.toggle('selected', selected === i);
+        });
+    }
+
+    function shake(i) {
+        var c = cells[i];
+        c.classList.remove('no'); void c.offsetWidth; c.classList.add('no');
+        setTimeout(function () { c.classList.remove('no'); }, 450);
+    }
+
+    function tryLink(a, b) {
+        if (a === b) return;
+        if (GROUPS[a].n + GROUPS[b].n !== TARGET) { beep(false); shake(a); shake(b); return; }
+        /* nối lại thì bỏ nối cũ của hai nhóm */
+        links = links.filter(function (l) { return l.a !== a && l.b !== a && l.a !== b && l.b !== b; });
+        links.push({ a: a, b: b });
+        beep(true);
+        drawLines();
+        if (links.length === NEED) {
+            clearTimeout(popupTimer);
+            popupTimer = setTimeout(showPopup, 600);
+        }
+    }
+
+    function groupAt(x, y) {
+        var e = document.elementFromPoint(x, y);
+        var g = e && e.closest ? e.closest('.grp') : null;
+        return g ? cells.indexOf(g) : -1;
+    }
+
+    function build() {
+        groupsEl.innerHTML = '';
+        cells = GROUPS.map(function (g, i) {
+            var d = document.createElement('div');
+            d.className = 'grp';
+            for (var k = 0; k < g.n; k++) {
+                var im = document.createElement('img');
+                im.src = 'images/index22/' + g.img; im.alt = ''; im.draggable = false;
+                d.appendChild(im);
+            }
+            attach(d, i);
+            groupsEl.appendChild(d);
+            return d;
+        });
+    }
+
+    function attach(d, i) {
+        var down = false, moved = false, sx = 0, sy = 0;
+        d.addEventListener('pointerdown', function (e) {
+            down = true; moved = false; sx = e.clientX; sy = e.clientY;
+            d.setPointerCapture(e.pointerId);
+        });
+        d.addEventListener('pointermove', function (e) {
+            if (!down) return;
+            if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) { moved = true; selected = null; }
+            if (moved) {
+                var b = board.getBoundingClientRect();
+                drawLines(i, { x: e.clientX - b.left, y: e.clientY - b.top });
+                var t = groupAt(e.clientX, e.clientY);
+                cells.forEach(function (c, k) { c.classList.toggle('target', k === t && k !== i); });
+            }
+        });
+        function end(e) {
+            if (!down) return;
+            down = false;
+            cells.forEach(function (c) { c.classList.remove('target'); });
+            if (moved) {
+                var t = groupAt(e.clientX, e.clientY);
+                drawLines();
+                if (t >= 0) tryLink(i, t);
+                return;
+            }
+            /* chạm: chọn nhóm / chạm nhóm thứ hai để nối / chạm nhóm đã nối để gỡ */
+            if (selected === null) {
+                var k = linkOf(i);
+                if (k >= 0) { links.splice(k, 1); drawLines(); return; }
+                selected = i; drawLines();
+            } else if (selected === i) {
+                selected = null; drawLines();
+            } else {
+                var s = selected; selected = null; drawLines(); tryLink(s, i);
+            }
+        }
+        d.addEventListener('pointerup', end);
+        d.addEventListener('pointercancel', function () { down = false; moved = false; drawLines(); });
+    }
+
+    function showPopup() {
+        popupText.innerHTML = links.map(function (l) {
+            return '<div class="pp-line">' + GROUPS[l.a].n + ' + ' + GROUPS[l.b].n + ' = ' + TARGET + '</div>';
+        }).join('');
+        popup.classList.add('show');
+        beep(true);
+    }
+    function hidePopup() { clearTimeout(popupTimer); popup.classList.remove('show'); }
+
+    function start() {
+        hidePopup();
+        links = []; selected = null;
+        qEl.innerHTML = 'Bé nối hai nhóm để được số lượng <b>' + TARGET + '</b>.';
+        build();
+        drawLines();
+    }
+
+    document.getElementById('btn-reset').addEventListener('click', start);
+    document.getElementById('popup-retry').addEventListener('click', start);
+    document.getElementById('popup-close').addEventListener('click', hidePopup);
+    window.addEventListener('resize', function () { drawLines(); });
+    window.addEventListener('load', function () { drawLines(); });
+
+    window.speakQ = function () {
+        if (!('speechSynthesis' in window) || !window.SpeechSynthesisUtterance) return;
+        try {
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(qEl.textContent);
+            u.lang = 'vi-VN';
+            window.speechSynthesis.speak(u);
+        } catch (e) { }
+    };
+
+    start();
+})();
